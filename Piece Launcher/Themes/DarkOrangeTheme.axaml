@@ -2,6 +2,11 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Color x:Key="SystemAccentColor">#C87622</Color>
     <Color x:Key="SystemAccentColorDark1">#A53919</Color>
+    <Color x:Key="SystemAccentColorDark2">#A05E1B</Color>
+    <Color x:Key="SystemAccentColorDark3">#824D16</Color>
+    <Color x:Key="SystemAccentColorLight1">#D08B43</Color>
+    <Color x:Key="SystemAccentColorLight2">#D89F64</Color>
+    <Color x:Key="SystemAccentColorLight3">#E1B485</Color>
     <Color x:Key="AccentColor">#C87622</Color>
     <SolidColorBrush x:Key="AccentBrush" Color="#C87622" />
     <SolidColorBrush x:Key="AccentDarkBrush" Color="#A53919" />

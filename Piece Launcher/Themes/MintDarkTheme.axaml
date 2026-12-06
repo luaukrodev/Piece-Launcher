@@ -1,0 +1,92 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="SystemAccentColor">#55D6A7</Color>
+    <Color x:Key="SystemAccentColorDark1">#289B75</Color>
+    <Color x:Key="SystemAccentColorDark2">#207D5F</Color>
+    <Color x:Key="SystemAccentColorDark3">#175E48</Color>
+    <Color x:Key="SystemAccentColorLight1">#72E0B8</Color>
+    <Color x:Key="SystemAccentColorLight2">#95E9CA</Color>
+    <Color x:Key="SystemAccentColorLight3">#BCEFD9</Color>
+    <Color x:Key="AccentColor">#55D6A7</Color>
+    <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource SystemAccentColor}" />
+    <SolidColorBrush x:Key="AccentDarkBrush" Color="{DynamicResource SystemAccentColorDark1}" />
+    <SolidColorBrush x:Key="WindowBackground" Color="#081711" />
+    <SolidColorBrush x:Key="PrimaryBackground" Color="#081711" />
+    <SolidColorBrush x:Key="SecondaryBackground" Color="#0D2118" />
+    <SolidColorBrush x:Key="SidebarBackground" Color="#0D2118" />
+    <SolidColorBrush x:Key="SidebarBorderBrush" Color="#1C4937" />
+    <SolidColorBrush x:Key="CardBackground" Color="#12291F" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#2A604A" />
+    <SolidColorBrush x:Key="InnerCardBackground" Color="#0A1B13" />
+    <SolidColorBrush x:Key="ElevatedBackground" Color="#173629" />
+    <SolidColorBrush x:Key="TextPrimary" Color="#F2FFF9" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#BFE1D2" />
+    <SolidColorBrush x:Key="TextMuted" Color="#94BFAE" />
+    <SolidColorBrush x:Key="TextError" Color="#FF7777" />
+    <SolidColorBrush x:Key="SidebarHoverBg" Color="#2255D6A7" />
+    <SolidColorBrush x:Key="SidebarPressedBg" Color="#3855D6A7" />
+    <SolidColorBrush x:Key="SidebarActiveBg" Color="#3355D6A7" />
+    <SolidColorBrush x:Key="SidebarActiveText" Color="#55D6A7" />
+    <Color x:Key="PlayBtnTop">#289B75</Color>
+    <Color x:Key="PlayBtnBottom">#2D9473</Color>
+    <x:Boolean x:Key="IsDarkTheme">True</x:Boolean>
+    <Color x:Key="PieceWindowBackground">#081711</Color>
+    <Color x:Key="PieceTopBarBackground">#0D2118</Color>
+    <Color x:Key="PieceSidebarBackground">#0D2118</Color>
+    <Color x:Key="PieceChromeBorder">#1C4937</Color>
+    <Color x:Key="PieceCardBackground">#12291F</Color>
+    <Color x:Key="PieceCardBorder">#2A604A</Color>
+    <Color x:Key="PieceTextPrimary">#F2FFF9</Color>
+    <Color x:Key="PieceTextSecondary">#BFE1D2</Color>
+    <Color x:Key="PieceKeyboardFocus">#55D6A7</Color>
+    <Color x:Key="PieceBlueFaceTop">#12291F</Color>
+    <Color x:Key="PieceBlueFaceBottom">#173629</Color>
+    <Color x:Key="PieceBlueFaceBorder">#2A604A</Color>
+    <Color x:Key="PieceBlueBase">#081711</Color>
+    <Color x:Key="PieceBlueHoverTop">#1A4030</Color>
+    <Color x:Key="PieceBlueHoverBottom">#2A604A</Color>
+    <Color x:Key="PieceBlueHoverBorder">#397C61</Color>
+    <Color x:Key="PieceOrangeFaceTop">#289B75</Color>
+    <Color x:Key="PieceOrangeFaceBottom">#2D9473</Color>
+    <Color x:Key="PieceOrangeFaceBorder">#55D6A7</Color>
+    <Color x:Key="PieceOrangeBase">#103D2E</Color>
+    <Color x:Key="PieceOrangeHoverTop">#38B98A</Color>
+    <Color x:Key="PieceOrangeHoverBottom">#289B75</Color>
+    <Color x:Key="PieceOrangeHoverBorder">#82E8C2</Color>
+    <SolidColorBrush x:Key="ThemeWindowBackgroundBrush" Color="#081711" />
+    <SolidColorBrush x:Key="ThemeTopBarBackgroundBrush" Color="#0D2118" />
+    <SolidColorBrush x:Key="ThemeSidebarBackgroundBrush" Color="#0D2118" />
+    <SolidColorBrush x:Key="ThemeChromeBorderBrush" Color="#1C4937" />
+    <SolidColorBrush x:Key="ThemeCardBackgroundBrush" Color="#12291F" />
+    <SolidColorBrush x:Key="ThemeCardBorderBrush" Color="#2A604A" />
+    <SolidColorBrush x:Key="PieceWindowBackgroundBrush" Color="#081711" />
+    <SolidColorBrush x:Key="PieceTopBarBackgroundBrush" Color="#0D2118" />
+    <SolidColorBrush x:Key="PieceSidebarBackgroundBrush" Color="#0D2118" />
+    <SolidColorBrush x:Key="PieceChromeBorderBrush" Color="#1C4937" />
+    <SolidColorBrush x:Key="PieceCardBackgroundBrush" Color="#12291F" />
+    <SolidColorBrush x:Key="PieceCardBorderBrush" Color="#2A604A" />
+    <SolidColorBrush x:Key="PieceTextPrimaryBrush" Color="#F2FFF9" />
+    <SolidColorBrush x:Key="PieceTextSecondaryBrush" Color="#BFE1D2" />
+    <SolidColorBrush x:Key="PieceKeyboardFocusBrush" Color="#55D6A7" />
+    <SolidColorBrush x:Key="PieceLoadingOverlayBrush" Color="#E6081711" />
+    <SolidColorBrush x:Key="PieceBlueFaceBorderBrush" Color="#2A604A" />
+    <SolidColorBrush x:Key="PieceBlueHoverBorderBrush" Color="#397C61" />
+    <SolidColorBrush x:Key="PieceOrangeFaceBorderBrush" Color="#55D6A7" />
+    <SolidColorBrush x:Key="PieceOrangeHoverBorderBrush" Color="#82E8C2" />
+    <LinearGradientBrush x:Key="PieceBlueFaceBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#12291F" Offset="0" /><GradientStop Color="#173629" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PieceOrangeFaceBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#289B75" Offset="0" /><GradientStop Color="#2D9473" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PieceAccentTextBrush" Color="#081711" />
+    <SolidColorBrush x:Key="PieceBlueBaseBrush" Color="#081711" />
+    <SolidColorBrush x:Key="PieceOrangeBaseBrush" Color="#103D2E" />
+    <LinearGradientBrush x:Key="PieceBlueHoverFaceBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1A4030" Offset="0" /><GradientStop Color="#2A604A" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PieceOrangeHoverFaceBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#38B98A" Offset="0" /><GradientStop Color="#289B75" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ThemeLoadingOverlayBrush" Color="#E6081711" />
+</ResourceDictionary>

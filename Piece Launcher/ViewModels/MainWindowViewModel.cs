@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Piece_Launcher.Models;
 using Piece_Launcher.Helpers;
 using Piece_Launcher.Services;
+using Piece_Launcher.Services.Impl;
 using Piece_Launcher.ViewModels.Pages;
 using System;
 using System.Collections.ObjectModel;
@@ -12,23 +13,34 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 
 namespace Piece_Launcher.ViewModels
 {
-    public partial class MainWindowViewModel : ViewModelBase
+    public partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         private static readonly TimeSpan GameWindowDetectionTimeout = TimeSpan.FromMinutes(2);
         private static readonly TimeSpan GameWindowCheckInterval = TimeSpan.FromMilliseconds(500);
+        private const string UpdateAvailableEventName = @"Local\PieceLauncher.UpdateAvailable";
+        private static string UpdateAvailableFilePath => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "PieceLauncher",
+            "cache",
+            "update_available.json");
 
         private readonly LauncherConfig _config;
         private readonly MinecraftLauncher _minecraft;
         private readonly IVersionService _versionService;
         private readonly Services.Impl.MicrosoftAuthService _microsoftAuthService;
+        private readonly object _updateListenerLock = new();
         private bool _suppressDefaultLoadingSpinnerUntilIdle;
         private bool _isLaunchingGame;
         private bool _isGameRunning;
         private string? _selectedInstanceVersionId;
+        private CancellationTokenSource? _updateListenerCancellation;
 
         public ObservableCollection<ProfileEntry> UserProfiles { get; } = new();
         public ObservableCollection<InstalledVersionOption> InstalledVersions { get; } = new();
@@ -48,6 +60,7 @@ namespace Piece_Launcher.ViewModels
         [ObservableProperty] private string? _statusMessage;
         [ObservableProperty] private bool _isLoadingVersions;
         [ObservableProperty] private bool _isLoggingIn;
+        [ObservableProperty] private string? _updateAvailableMessage;
 
         // Startup Cover (covers client area, min 900ms, fades out 800ms)
         [ObservableProperty] private bool _isStartupCoverVisible = true;
@@ -118,8 +131,17 @@ namespace Piece_Launcher.ViewModels
                 cmlVersionService, modrinthExploreService, curseForgeExploreService,
                 avaloniaThemeService, avaloniaLanguageService, forgeService, fabricService, neoForgeService, quiltService);
             avaloniaLanguageService.ApplyLanguage(_config.Language);
+            StartUpdateAvailableListener();
 
             _versionService = cmlVersionService;
+
+            // Navigation commands are created first so pages can offer shortcuts to each other.
+            NavigateJavaEditionCommand = new RelayCommand(OpenJavaEditionPage);
+            NavigateProfilesCommand = new RelayCommand(OpenProfilesPage);
+            NavigateMinecraftModsCommand = new RelayCommand(OpenMinecraftModsPage);
+            NavigateCommunityCommand = new RelayCommand(OpenCommunityPage);
+            NavigateVersionsCommand = new RelayCommand(OpenVersionsPage);
+            NavigateSettingsCommand = new RelayCommand(OpenSettingsPage);
 
             // Load profiles
             foreach (var p in _config.Profiles)
@@ -139,6 +161,8 @@ namespace Piece_Launcher.ViewModels
                 LaunchGameCommand,
                 ServiceLocator.SkinService,
                 LoadingService,
+                NavigateVersionsCommand,
+                NavigateProfilesCommand,
                 _config);
             var versionManagerService = new Services.Impl.MinecraftVersionManagerService(_minecraft.MinecraftPath.Versions);
             _versionsPage = new VersionsPageViewModel(
@@ -193,19 +217,112 @@ namespace Piece_Launcher.ViewModels
                     () => NavigateTo(previousPage)));
             };
 
-            NavigateJavaEditionCommand = new RelayCommand(() => NavigateTo(_javaEditionPage));
-            NavigateProfilesCommand = new RelayCommand(() => NavigateTo(_profilesPage));
-            NavigateMinecraftModsCommand = new RelayCommand(() => NavigateTo(_minecraftModsPage));
-            NavigateCommunityCommand = new RelayCommand(() => NavigateTo(_communityPage));
-            NavigateVersionsCommand = new RelayCommand(() => NavigateTo(_versionsPage));
-            NavigateSettingsCommand = new RelayCommand(() => NavigateTo(_settingsPage));
-
             UpdateActiveTabProperties();
             LoadingService.PropertyChanged += OnLoadingServicePropertyChanged;
             var startupInitialization = Task.WhenAll(
                 LoadInstalledVersionsAsync(),
                 _javaEditionPage.InitialSkinLoadTask);
             _ = RunStartupCoverSequenceAsync(startupInitialization);
+        }
+
+        [RelayCommand]
+        private void OpenUpdateSettings()
+        {
+            NavigateTo(_settingsPage);
+            _settingsPage.CheckForUpdatesCommand.Execute(null);
+        }
+
+        private void StartUpdateAvailableListener()
+        {
+            ShowUpdateAvailableNotification();
+
+            if (!OperatingSystem.IsWindows())
+                return;
+
+            try
+            {
+                var updateEvent = new EventWaitHandle(
+                    false,
+                    EventResetMode.AutoReset,
+                    UpdateAvailableEventName);
+                var cancellation = new CancellationTokenSource();
+                _updateListenerCancellation = cancellation;
+
+                _ = Task.Run(() => ListenForUpdateAvailable(updateEvent, cancellation));
+            }
+            catch (Exception exception)
+            {
+                Trace.WriteLine($"Unable to listen for helper update notifications: {exception}");
+            }
+        }
+
+        private void ListenForUpdateAvailable(EventWaitHandle updateEvent, CancellationTokenSource cancellation)
+        {
+            var token = cancellation.Token;
+            try
+            {
+                var waitHandles = new WaitHandle[] { updateEvent, token.WaitHandle };
+                while (WaitHandle.WaitAny(waitHandles) == 0)
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (!token.IsCancellationRequested)
+                            ShowUpdateAvailableNotification();
+                    });
+                }
+            }
+            catch (ObjectDisposedException) when (token.IsCancellationRequested)
+            {
+            }
+            catch (Exception exception)
+            {
+                Trace.WriteLine($"Helper update notification listener failed: {exception}");
+            }
+            finally
+            {
+                updateEvent.Dispose();
+                lock (_updateListenerLock)
+                {
+                    if (ReferenceEquals(_updateListenerCancellation, cancellation))
+                        _updateListenerCancellation = null;
+                }
+                cancellation.Dispose();
+            }
+        }
+
+        private void ShowUpdateAvailableNotification()
+        {
+            if (!File.Exists(UpdateAvailableFilePath))
+            {
+                UpdateAvailableMessage = null;
+                return;
+            }
+
+            try
+            {
+                using var document = JsonDocument.Parse(File.ReadAllText(UpdateAvailableFilePath));
+                if (document.RootElement.TryGetProperty("LatestVersion", out var versionElement)
+                    && versionElement.GetString() is { Length: > 0 } version)
+                {
+                    UpdateAvailableMessage = LocalizationHelper.Format("Lang_Startup_UpdateAvailable", version);
+                }
+            }
+            catch (Exception exception) when (
+                exception is IOException
+                or UnauthorizedAccessException
+                or JsonException)
+            {
+                Trace.WriteLine($"Unable to read helper update marker: {exception}");
+            }
+        }
+
+        public void Dispose()
+        {
+            lock (_updateListenerLock)
+            {
+                _updateListenerCancellation?.Cancel();
+                _updateListenerCancellation = null;
+            }
         }
 
         private async Task RunStartupCoverSequenceAsync(Task startupInitialization)
@@ -251,6 +368,13 @@ namespace Piece_Launcher.ViewModels
             CurrentPage.IsActive = true;
             UpdateActiveTabProperties();
         }
+
+        private void OpenJavaEditionPage() => NavigateTo(_javaEditionPage);
+        private void OpenProfilesPage() => NavigateTo(_profilesPage);
+        private void OpenMinecraftModsPage() => NavigateTo(_minecraftModsPage);
+        private void OpenCommunityPage() => NavigateTo(_communityPage);
+        private void OpenVersionsPage() => NavigateTo(_versionsPage);
+        private void OpenSettingsPage() => NavigateTo(_settingsPage);
 
         private void UpdateActiveTabProperties()
         {
@@ -428,7 +552,7 @@ namespace Piece_Launcher.ViewModels
 
                 var systemRamGb = Math.Max(
                     1,
-                    (int)(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1024 / 1024 / 1024));
+                    LauncherOptimizationService.GetTotalPhysicalMemoryGb());
                 var maximumRamGb = _config.AutoRam
                     ? Math.Min(_config.RecommendedRamGb, _config.SafeModeLimit ? Math.Max(1, systemRamGb / 2) : systemRamGb)
                     : Math.Min(_config.CustomRamGb, _config.SafeModeLimit ? Math.Max(1, systemRamGb / 2) : systemRamGb);

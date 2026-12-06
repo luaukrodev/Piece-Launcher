@@ -5,28 +5,11 @@
              x:DataType="vm:CommunityPageViewModel">
 
     <ScrollViewer Margin="0">
-        <StackPanel Spacing="8">
-            <TextBlock Text="{DynamicResource Lang_Community_Title}" FontSize="32" FontWeight="Black" Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
-            <TextBlock Text="{DynamicResource Lang_Community_Subtitle}" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
-            <!-- Placeholder cards -->
-            <ItemsControl>
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Width="220" Height="120" CornerRadius="0" Background="{DynamicResource ThemeCardBackgroundBrush}"
-                                BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2" Padding="16" Margin="6">
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource Lang_Community_MapTitle}" FontWeight="SemiBold" Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
-                                <TextBlock Text="{DynamicResource Lang_Community_AuthorDownloads}" FontSize="11" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
-                            </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+        <StackPanel Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{DynamicResource Lang_Community_Title}" Classes="PageTitle"/>
+                <TextBlock Text="{DynamicResource Lang_Community_Subtitle}" Classes="PageSubtitle"/>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

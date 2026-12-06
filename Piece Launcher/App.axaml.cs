@@ -77,6 +77,8 @@ namespace Piece_Launcher
                 desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
                 var startupConfig = LauncherConfig.Load();
+                LauncherOptimizationService.Apply(startupConfig);
+                LauncherOptimizationService.EnsureHelperServiceRunning();
                 new Services.Impl.AvaloniaLanguageService().ApplyLanguage(startupConfig.Language);
 
                 var minecraft = new CmlLib.Core.MinecraftLauncher();

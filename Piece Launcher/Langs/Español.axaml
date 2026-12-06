@@ -20,6 +20,11 @@
     <!-- Home Page -->
     <sys:String x:Key="Lang_Home_ReadyToPlay">LISTO PARA JUGAR</sys:String>
     <sys:String x:Key="Lang_JavaEdition_Greeting">Vamos a jugar,</sys:String>
+    <sys:String x:Key="Lang_Home_Welcome">¡Bienvenido!</sys:String>
+    <sys:String x:Key="Lang_Home_NoVersions">Aún no hay versiones instaladas</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepProfile">Elige un perfil para jugar</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepVersion">Elige una versión para jugar</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepInstall">Instala una versión para jugar</sys:String>
     <sys:String x:Key="Lang_JavaEdition_SelectProfile">Selecciona un perfil</sys:String>
     <sys:String x:Key="Lang_JavaEdition_SelectVersion">Selecciona una versión</sys:String>
     <sys:String x:Key="Lang_Home_ChooseVersion">Elige tu versión y diviértete.</sys:String>
@@ -32,12 +37,16 @@
     <sys:String x:Key="Lang_Profiles_Title">PERFILES</sys:String>
     <sys:String x:Key="Lang_Profiles_Subtitle">Mis Perfiles</sys:String>
     <sys:String x:Key="Lang_Profiles_NewProfile">Nuevo Perfil</sys:String>
+    <sys:String x:Key="Lang_Profiles_CloseProfileCreation">Cerrar creación de perfil</sys:String>
+    <sys:String x:Key="Lang_Profiles_CreateDescription">Ponle un nombre a un perfil offline (1–16 caracteres) o inicia sesión con Microsoft para jugar en línea y usar skins.</sys:String>
     <sys:String x:Key="Lang_Profiles_ProfileNameWatermark">Nombre del perfil...</sys:String>
     <sys:String x:Key="Lang_Profiles_AddOffline">Añadir Offline</sys:String>
     <sys:String x:Key="Lang_Profiles_NoProfiles">Aún no hay perfiles</sys:String>
     <sys:String x:Key="Lang_Profiles_ClickToAdd">Haz clic en "Nuevo Perfil" para añadir</sys:String>
     <sys:String x:Key="Lang_Profiles_Remove">Eliminar</sys:String>
     <sys:String x:Key="Lang_Profiles_Manage">Administrar perfil</sys:String>
+    <sys:String x:Key="Lang_Profiles_NameExists">Ya existe un perfil llamado “{0}”.</sys:String>
+    <sys:String x:Key="Lang_Profiles_OfflineCreated">Perfil “{0}” creado.</sys:String>
 
     <!-- Profile Management Page -->
     <sys:String x:Key="Lang_ProfileManagement_Title">Administrar perfil</sys:String>
@@ -112,6 +121,9 @@
     <sys:String x:Key="Lang_Versions_TargetMinecraft">Versión de Minecraft objetivo:</sys:String>
     <sys:String x:Key="Lang_Versions_SelectLoader">Seleccionar Mod Loader</sys:String>
     <sys:String x:Key="Lang_Versions_LoaderVersion">Versión del Loader</sys:String>
+    <sys:String x:Key="Lang_Versions_RefreshPage">Actualizar página</sys:String>
+    <sys:String x:Key="Lang_Versions_LoadingLoaderVersions">Cargando versiones de los loaders...</sys:String>
+    <sys:String x:Key="Lang_Versions_RefreshFailed">No se pudo actualizar la página: {0}</sys:String>
     <sys:String x:Key="Lang_Versions_SelectVersionWatermark">Seleccionar versión...</sys:String>
     <sys:String x:Key="Lang_Versions_Recommended">Recomendado</sys:String>
     <sys:String x:Key="Lang_Versions_LoaderAlreadyInstalled">¡Este loader ya está instalado para esta versión!</sys:String>
@@ -206,6 +218,12 @@
     <sys:String x:Key="Lang_Settings_DesertSandTheme">Arena del desierto</sys:String>
     <sys:String x:Key="Lang_Settings_MonochromeTheme">Monocromo</sys:String>
     <sys:String x:Key="Lang_Settings_LightTheme">Claro</sys:String>
+    <sys:String x:Key="Lang_Settings_CyberPinkTheme">Cyber rosa</sys:String>
+    <sys:String x:Key="Lang_Settings_ArcticLightTheme">Ártico claro</sys:String>
+    <sys:String x:Key="Lang_Settings_AmberGoldTheme">Ámbar dorado</sys:String>
+    <sys:String x:Key="Lang_Settings_MintDarkTheme">Menta oscuro</sys:String>
+    <sys:String x:Key="Lang_Settings_GraphiteLightTheme">Grafito claro</sys:String>
+    <sys:String x:Key="Lang_Settings_BlackWhiteTheme">Blanco y negro</sys:String>
     <sys:String x:Key="Lang_Global_Downloads">Descargas</sys:String>
     <sys:String x:Key="Lang_Global_License">Licencia</sys:String>
     <sys:String x:Key="Lang_Global_Minimize">Minimizar</sys:String>
@@ -223,6 +241,7 @@
     <sys:String x:Key="Lang_MinecraftMods_NoCompatibleProjectVersion">No hay una versión compatible de {0} para la versión de Minecraft y el mod loader seleccionados.</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_Installed">{0} se instaló correctamente.</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_InstallFailed">No se pudo instalar {0}: {1}</sys:String>
+        <sys:String x:Key="Lang_MinecraftMods_SortCompatibility">Compatibilidad</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_SortRelevance">Relevancia</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_SortDownloads">Descargas</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_SortNewest">Más recientes</sys:String>
@@ -334,4 +353,29 @@
     <sys:String x:Key="Lang_Versions_TypeBeta">Beta antigua</sys:String>
     <sys:String x:Key="Lang_Versions_TypeAlpha">Alpha antigua</sys:String>
     <sys:String x:Key="Lang_Versions_TypeCustom">Otra</sys:String>
+    <sys:String x:Key="Lang_MinecraftMods_Uncompatible">Uncompatible</sys:String>
+    <sys:String x:Key="Lang_ModDetail_UncompatibleVersion">Uncompatible version</sys:String>
+
+    <!-- Performance & Optimization -->
+    <sys:String x:Key="Lang_Settings_Performance">Rendimiento</sys:String>
+    <sys:String x:Key="Lang_Settings_AutoOptimization">Usar recomendación automática basada en tu PC</sys:String>
+    <sys:String x:Key="Lang_Settings_AutoOptimizationDescription">Analiza los núcleos del procesador y la RAM disponible para equilibrar automáticamente la suavidad visual y la capacidad de respuesta.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptimizationLevel">Nivel de optimización</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Automatic">Automático</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Light">Ligero</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Low">Bajo</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Medium">Medio</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_High">Alto</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Maximum">Máximo</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Light">Animaciones completas y transiciones visuales. Recomendado para PCs potentes.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Low">Tiempos de animación ligeramente reducidos y precarga de inicio activada. Rendimiento equilibrado.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Medium">Animaciones rápidas (mitad de tiempo) y precarga de inicio. Ideal para uso diario.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_High">Animaciones eliminadas, transiciones instantáneas y limpieza agresiva de memoria. Recomendado para PCs modestos.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Maximum">Velocidad máxima. Sin animaciones, menor uso de CPU, GC agresivo y precarga activa. Máxima respuesta para PCs de bajos recursos.</sys:String>
+    <sys:String x:Key="Lang_Settings_RunHelperService">Precargar ahora</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceRunning">Precargando manifiestos de versión y metadatos...</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceComplete">Precarga completada con éxito ({0} elementos en caché).</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceNone">No hay precarga reciente registrada. Se ejecuta automáticamente al iniciar la PC.</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceRunningProcess">● Activo en segundo plano</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceStopped">○ Inactivo</sys:String>
 </ResourceDictionary>

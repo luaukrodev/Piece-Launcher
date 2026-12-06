@@ -23,7 +23,13 @@ namespace Piece_Launcher.Services.Impl
             new ThemeDefinition("Sakura", "Sakura", true, new Dictionary<string, string>()),
             new ThemeDefinition("DesertSand", "Desert Sand", false, new Dictionary<string, string>()),
             new ThemeDefinition("Monochrome", "Monochrome", true, new Dictionary<string, string>()),
-            new ThemeDefinition("Light", "Light", false, new Dictionary<string, string>())
+            new ThemeDefinition("Light", "Light", false, new Dictionary<string, string>()),
+            new ThemeDefinition("CyberPink", "Cyber Pink", true, new Dictionary<string, string>()),
+            new ThemeDefinition("ArcticLight", "Arctic Light", false, new Dictionary<string, string>()),
+            new ThemeDefinition("AmberGold", "Amber Gold", true, new Dictionary<string, string>()),
+            new ThemeDefinition("MintDark", "Mint Dark", true, new Dictionary<string, string>()),
+            new ThemeDefinition("GraphiteLight", "Graphite Light", false, new Dictionary<string, string>()),
+            new ThemeDefinition("BlackWhite", "Black & White", true, new Dictionary<string, string>())
         };
 
         public ThemeDefinition CurrentTheme { get; private set; }

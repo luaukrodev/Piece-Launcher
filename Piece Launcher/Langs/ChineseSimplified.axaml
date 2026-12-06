@@ -22,6 +22,11 @@
     <sys:String x:Key="Lang_Global_Close">关闭</sys:String>
     <sys:String x:Key="Lang_Home_ReadyToPlay">准备就绪</sys:String>
     <sys:String x:Key="Lang_JavaEdition_Greeting">开始游戏吧，</sys:String>
+    <sys:String x:Key="Lang_Home_Welcome">欢迎！</sys:String>
+    <sys:String x:Key="Lang_Home_NoVersions">尚未安装任何版本</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepProfile">选择玩家资料开始游戏</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepVersion">选择游戏版本开始游戏</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepInstall">安装游戏版本开始游戏</sys:String>
     <sys:String x:Key="Lang_JavaEdition_SelectProfile">选择档案</sys:String>
     <sys:String x:Key="Lang_JavaEdition_SelectVersion">选择版本</sys:String>
     <sys:String x:Key="Lang_Home_ChooseVersion">选择版本并开始游戏。</sys:String>
@@ -30,12 +35,16 @@
     <sys:String x:Key="Lang_Profiles_Title">档案</sys:String>
     <sys:String x:Key="Lang_Profiles_Subtitle">我的档案</sys:String>
     <sys:String x:Key="Lang_Profiles_NewProfile">新建档案</sys:String>
+    <sys:String x:Key="Lang_Profiles_CloseProfileCreation">关闭档案创建</sys:String>
+    <sys:String x:Key="Lang_Profiles_CreateDescription">为离线档案命名（1–16 个字符），或使用 Microsoft 登录以进行在线游戏和使用皮肤。</sys:String>
     <sys:String x:Key="Lang_Profiles_ProfileNameWatermark">档案名称...</sys:String>
     <sys:String x:Key="Lang_Profiles_AddOffline">添加离线档案</sys:String>
     <sys:String x:Key="Lang_Profiles_NoProfiles">暂无档案</sys:String>
     <sys:String x:Key="Lang_Profiles_ClickToAdd">点击“新建档案”添加一个</sys:String>
     <sys:String x:Key="Lang_Profiles_Remove">移除</sys:String>
     <sys:String x:Key="Lang_Profiles_Manage">管理档案</sys:String>
+    <sys:String x:Key="Lang_Profiles_NameExists">名为“{0}”的档案已存在。</sys:String>
+    <sys:String x:Key="Lang_Profiles_OfflineCreated">已创建档案“{0}”。</sys:String>
     <sys:String x:Key="Lang_Versions_Title">版本</sys:String>
     <sys:String x:Key="Lang_Versions_DownloadVersions">下载版本</sys:String>
     <sys:String x:Key="Lang_Versions_ManageVersions">管理版本</sys:String>
@@ -86,6 +95,9 @@
     <sys:String x:Key="Lang_Versions_TargetMinecraft">目标 Minecraft 版本:</sys:String>
     <sys:String x:Key="Lang_Versions_SelectLoader">选择模组加载器</sys:String>
     <sys:String x:Key="Lang_Versions_LoaderVersion">加载器版本</sys:String>
+    <sys:String x:Key="Lang_Versions_RefreshPage">刷新页面</sys:String>
+    <sys:String x:Key="Lang_Versions_LoadingLoaderVersions">正在加载加载器版本...</sys:String>
+    <sys:String x:Key="Lang_Versions_RefreshFailed">无法刷新页面：{0}</sys:String>
     <sys:String x:Key="Lang_Versions_SelectVersionWatermark">选择版本...</sys:String>
     <sys:String x:Key="Lang_Versions_Recommended">推荐</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_Title">Minecraft 模组</sys:String>
@@ -198,6 +210,12 @@
     <sys:String x:Key="Lang_Settings_DesertSandTheme">沙漠沙</sys:String>
     <sys:String x:Key="Lang_Settings_MonochromeTheme">单色</sys:String>
     <sys:String x:Key="Lang_Settings_LightTheme">浅色</sys:String>
+    <sys:String x:Key="Lang_Settings_CyberPinkTheme">赛博粉</sys:String>
+    <sys:String x:Key="Lang_Settings_ArcticLightTheme">极地浅色</sys:String>
+    <sys:String x:Key="Lang_Settings_AmberGoldTheme">琥珀金</sys:String>
+    <sys:String x:Key="Lang_Settings_MintDarkTheme">薄荷深色</sys:String>
+    <sys:String x:Key="Lang_Settings_GraphiteLightTheme">石墨浅色</sys:String>
+    <sys:String x:Key="Lang_Settings_BlackWhiteTheme">黑白</sys:String>
     <sys:String x:Key="Lang_Status_SelectProfile">请先选择档案。</sys:String>
     <sys:String x:Key="Lang_Status_SelectVersion">请先选择版本。</sys:String>
     <sys:String x:Key="Lang_Status_Starting">正在启动...</sys:String>
@@ -209,4 +227,29 @@
     <sys:String x:Key="Lang_Progress_Initializing">准备中</sys:String>
     <sys:String x:Key="Lang_Progress_Downloading">正在下载</sys:String>
     <sys:String x:Key="Lang_Progress_Completed">已完成</sys:String>
+    <sys:String x:Key="Lang_MinecraftMods_Uncompatible">Uncompatible</sys:String>
+    <sys:String x:Key="Lang_ModDetail_UncompatibleVersion">Uncompatible version</sys:String>
+
+    <!-- Performance & Optimization -->
+    <sys:String x:Key="Lang_Settings_Performance">性能</sys:String>
+    <sys:String x:Key="Lang_Settings_AutoOptimization">根据您的电脑使用自动推荐</sys:String>
+    <sys:String x:Key="Lang_Settings_AutoOptimizationDescription">分析处理器核心数与可用内存，自动平衡动画流畅度与系统响应速度。</sys:String>
+    <sys:String x:Key="Lang_Settings_OptimizationLevel">优化级别</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Automatic">自动</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Light">轻度</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Low">低</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Medium">中等</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_High">高</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Maximum">极限</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Light">完整动画与过渡效果。适合高性能电脑。</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Low">稍微减少动画时间并开启开机预缓存。均衡性能。</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Medium">快速动画并预缓存。适合日常使用。</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_High">完全移除动画，瞬间切换并深度清理内存。适合低配电脑。</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Maximum">极致速度。移除所有动画，最低CPU占用，极致响应速度。</sys:String>
+    <sys:String x:Key="Lang_Settings_RunHelperService">立即预加载</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceRunning">正在预加载版本清单与元数据...</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceComplete">预加载完成（已缓存 {0} 项）。</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceNone">尚无近期预加载记录。将在开机时自动运行。</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceRunningProcess">● 后台运行中</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceStopped">○ 已停止</sys:String>
 </ResourceDictionary>

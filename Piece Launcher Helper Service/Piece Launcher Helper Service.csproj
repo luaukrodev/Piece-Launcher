@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <Version>0.9.1-alpha</Version>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Piece Launcher Helper Service</AssemblyName>
+    <AssemblyTitle>Piece Launcher Helper Service</AssemblyTitle>
+    <Title>Piece Launcher Helper Service</Title>
+    <Product>Piece Launcher Helper Service</Product>
+    <Description>Piece Launcher Helper Service</Description>
+    <ApplicationIcon>..\Piece Launcher\Assets\Piece Launcher.ico</ApplicationIcon>
+  </PropertyGroup>
+</Project>

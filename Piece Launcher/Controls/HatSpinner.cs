@@ -54,6 +54,8 @@ namespace Piece_Launcher.Controls
         {
             base.OnAttachedToVisualTree(e);
             _frames ??= LoadFrames();
+            var fps = Services.Impl.LauncherOptimizationService.CurrentHatSpinnerFps;
+            _timer.Interval = TimeSpan.FromSeconds(1.0 / Math.Max(1, fps));
             _timer.Start();
         }
 

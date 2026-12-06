@@ -17,7 +17,7 @@
         ExtendClientAreaTitleBarHeightHint="44"
         CornerRadius="0">
 
-    <Grid RowDefinitions="44,*">
+    <Grid RowDefinitions="44,Auto,*">
         <!-- ═══════════════ TOP BAR (WINDOW DECORATIONS) ═══════════════ -->
         <Border Grid.Row="0"
                 Background="{DynamicResource ThemeTopBarBackgroundBrush}"
@@ -37,23 +37,49 @@
                 <!-- Right: Window Control Buttons (30x30, 6px apart) -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <Button Classes="win-btn min-max" ToolTip.Tip="{DynamicResource Lang_Global_Minimize}" Click="OnMinimizeClick">
-                        <Path Width="14" Height="14" Data="M1,7 L13,7" Stroke="{DynamicResource PieceTextPrimaryBrush}" StrokeThickness="1.5"
-                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Width="10"
+                                Height="2"
+                                Background="{DynamicResource PieceTextPrimaryBrush}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="0,2,0,0"/>
                     </Button>
                     <Button Classes="win-btn min-max" ToolTip.Tip="{DynamicResource Lang_Global_MaximizeRestore}" Click="OnMaximizeClick">
-                        <Path Width="14" Height="14" Data="M2,2 L12,2 L12,12 L2,12 Z" Stroke="{DynamicResource PieceTextPrimaryBrush}" StrokeThickness="1.5" Fill="Transparent"
-                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <controls:PieceIcon Kind="Maximize" Width="{StaticResource PieceWindowControlIconSize}" Height="{StaticResource PieceWindowControlIconSize}"
+                                           Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Button>
                     <Button Classes="win-btn close" ToolTip.Tip="{DynamicResource Lang_Global_Close}" Click="OnCloseClick">
-                        <Path Width="14" Height="14" Data="M2,2 L12,12 M12,2 L2,12" Stroke="{DynamicResource PieceTextPrimaryBrush}" StrokeThickness="1.5"
-                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <controls:PieceIcon Kind="Close" Width="{StaticResource PieceWindowControlIconSize}" Height="{StaticResource PieceWindowControlIconSize}"
+                                           Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- ═══════════════ BODY (SIDEBAR + MAIN AREA) ═══════════════ -->
-        <Grid Grid.Row="1" ColumnDefinitions="260,*">
+        <Border Grid.Row="1"
+                Background="{DynamicResource ThemeCardBackgroundBrush}"
+                BorderBrush="{DynamicResource ThemeChromeBorderBrush}"
+                BorderThickness="0,0,0,1"
+                IsVisible="{Binding UpdateAvailableMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <Grid ColumnDefinitions="*,Auto" Margin="20,8">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding UpdateAvailableMessage}"
+                           Foreground="{DynamicResource PieceTextPrimaryBrush}"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap" />
+                <Button Grid.Column="1"
+                        Content="{DynamicResource Lang_Settings_Updates}"
+                        Command="{Binding OpenUpdateSettingsCommand}"
+                        Classes="piece primary"
+                        Padding="14,6"
+                        Margin="16,0,0,0" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="260,*">
             <!-- ════ SIDEBAR ════ -->
             <Border Grid.Column="0"
                     Background="{DynamicResource ThemeSidebarBackgroundBrush}"
@@ -80,10 +106,9 @@
                         <Button Classes="piece nav" Classes.active="{Binding IsJavaEditionActive}"
                                 Command="{Binding NavigateJavaEditionCommand}" Width="234">
                             <Grid ColumnDefinitions="48,*">
-                                <Path Grid.Column="0" Width="20" Height="20" HorizontalAlignment="Left" Margin="16,0,0,0"
-                                      Data="M3,10 L12,3 L21,10 L21,20 L15,20 L15,13 L9,13 L9,20 L3,20 Z"
-                                      Stroke="{DynamicResource PieceTextSecondaryBrush}" StrokeThickness="2" Fill="Transparent"/>
-                                <TextBlock Grid.Column="1" Text="{DynamicResource Lang_Nav_JavaEdition}" FontSize="14" FontWeight="SemiBold"
+                                <controls:PieceIcon Grid.Column="0" Kind="Java" Width="20" Height="20"
+                                                   HorizontalAlignment="Left" Margin="16,0,0,0"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Lang_Nav_JavaEdition}" FontSize="15" FontWeight="SemiBold"
                                            Foreground="{DynamicResource PieceTextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                             </Grid>
                         </Button>
@@ -92,9 +117,8 @@
                         <Button Classes="piece nav" Classes.active="{Binding IsProfilesActive}"
                                 Command="{Binding NavigateProfilesCommand}" Width="234">
                             <Grid ColumnDefinitions="48,*">
-                                <Path Grid.Column="0" Width="20" Height="20" HorizontalAlignment="Left" Margin="16,0,0,0"
-                                      Data="M12,4 A4,4 0 1 0 12,12 A4,4 0 1 0 12,4 M4,20 C4,16 8,15 12,15 C16,15 20,16 20,20"
-                                      Stroke="{DynamicResource PieceTextSecondaryBrush}" StrokeThickness="2" Fill="Transparent"/>
+                                <controls:PieceIcon Grid.Column="0" Kind="Profile" Width="20" Height="20"
+                                                   HorizontalAlignment="Left" Margin="16,0,0,0"/>
                                 <TextBlock Grid.Column="1" Text="{DynamicResource Lang_Nav_Profiles}" FontSize="15" FontWeight="SemiBold"
                                            Foreground="{DynamicResource PieceTextPrimaryBrush}" VerticalAlignment="Center"/>
                             </Grid>
@@ -104,9 +128,8 @@
                         <Button Classes="piece nav" Classes.active="{Binding IsVersionsActive}"
                                 Command="{Binding NavigateVersionsCommand}" Width="234">
                             <Grid ColumnDefinitions="48,*">
-                                <Path Grid.Column="0" Width="20" Height="20" HorizontalAlignment="Left" Margin="16,0,0,0"
-                                      Data="M4,4 L12,4 L12,12 L4,12 Z M12,12 L20,12 L20,20 L12,20 Z M4,14 L10,14 M14,6 L20,6"
-                                      Stroke="{DynamicResource PieceTextSecondaryBrush}" StrokeThickness="2" Fill="Transparent"/>
+                                <controls:PieceIcon Grid.Column="0" Kind="Versions" Width="20" Height="20"
+                                                   HorizontalAlignment="Left" Margin="16,0,0,0"/>
                                 <TextBlock Grid.Column="1" Text="{DynamicResource Lang_Nav_Versions}" FontSize="15" FontWeight="SemiBold"
                                            Foreground="{DynamicResource PieceTextPrimaryBrush}" VerticalAlignment="Center"/>
                             </Grid>
@@ -116,9 +139,8 @@
                         <Button Classes="piece nav" Classes.active="{Binding IsMinecraftModsActive}"
                                 Command="{Binding NavigateMinecraftModsCommand}" Width="234">
                             <Grid ColumnDefinitions="48,*">
-                                <Path Grid.Column="0" Width="20" Height="20" HorizontalAlignment="Left" Margin="16,0,0,0"
-                                      Data="M13,2 L4,13 L11,13 L10,22 L20,10 L13,10 Z"
-                                      Stroke="{DynamicResource PieceTextSecondaryBrush}" StrokeThickness="2" Fill="Transparent"/>
+                                <controls:PieceIcon Grid.Column="0" Kind="Mods" Width="20" Height="20"
+                                                   HorizontalAlignment="Left" Margin="16,0,0,0"/>
                                 <TextBlock Grid.Column="1" Text="{DynamicResource Lang_Nav_MinecraftMods}" FontSize="15" FontWeight="SemiBold"
                                            Foreground="{DynamicResource PieceTextPrimaryBrush}" VerticalAlignment="Center"/>
                             </Grid>
@@ -128,9 +150,8 @@
                         <Button Classes="piece nav" Classes.active="{Binding IsCommunityActive}"
                                 Command="{Binding NavigateCommunityCommand}" Width="234">
                             <Grid ColumnDefinitions="48,*">
-                                <Path Grid.Column="0" Width="20" Height="20" HorizontalAlignment="Left" Margin="16,0,0,0"
-                                      Data="M12,2 L21,8 L21,16 L12,22 L3,16 L3,8 Z"
-                                      Stroke="{DynamicResource PieceTextSecondaryBrush}" StrokeThickness="2" Fill="Transparent"/>
+                                <controls:PieceIcon Grid.Column="0" Kind="Community" Width="20" Height="20"
+                                                   HorizontalAlignment="Left" Margin="16,0,0,0"/>
                                 <TextBlock Grid.Column="1" Text="{DynamicResource Lang_Nav_Community}" FontSize="15" FontWeight="SemiBold"
                                            Foreground="{DynamicResource PieceTextPrimaryBrush}" VerticalAlignment="Center"/>
                             </Grid>
@@ -145,9 +166,8 @@
                         <Button Classes="piece nav" Classes.active="{Binding IsSettingsActive}"
                                 Command="{Binding NavigateSettingsCommand}" Width="234">
                             <Grid ColumnDefinitions="48,*">
-                                <Path Grid.Column="0" Width="20" Height="20" HorizontalAlignment="Left" Margin="16,0,0,0"
-                                      Data="M12,15 C10.34,15 9,13.66 9,12 C9,10.34 10.34,9 12,9 C13.66,9 15,10.34 15,12 C15,13.66 13.66,15 12,15 Z M19.43,12.97 C19.47,12.65 19.5,12.33 19.5,12 C19.5,11.67 19.47,11.34 19.43,11 L21.54,9.37 C21.73,9.22 21.78,8.95 21.66,8.73 L19.66,5.27 C19.54,5.05 19.27,4.97 19.05,5.05 L16.56,6.05 C16.04,5.65 15.48,5.32 14.87,5.07 L14.49,2.42 C14.46,2.18 14.25,2 14,2 L10,2 C9.75,2 9.54,2.18 9.51,2.42 L9.13,5.07 C8.52,5.32 7.96,5.66 7.44,6.05 L4.95,5.05 C4.73,4.96 4.46,5.05 4.34,5.27 L2.34,8.73 C2.21,8.95 2.27,9.22 2.46,9.37 L4.57,11 C4.53,11.34 4.5,11.67 4.5,12 C4.5,12.33 4.53,12.65 4.57,12.97 L2.46,14.63 C2.27,14.78 2.21,15.05 2.34,15.27 L4.34,18.73 C4.46,18.95 4.72,19.03 4.95,18.95 L7.44,17.95 C7.96,18.35 8.52,18.68 9.13,18.93 L9.51,21.58 C9.54,21.82 9.75,22 10,22 L14,22 C14.25,22 14.46,21.82 14.49,21.58 L14.87,18.93 C15.48,18.68 16.04,18.34 16.56,17.95 L19.05,18.95 C19.28,19.04 19.54,18.95 19.66,18.73 L21.66,15.27 C21.78,15.05 21.73,14.78 21.54,14.63 L19.43,12.97 Z"
-                                      Stroke="{DynamicResource PieceTextSecondaryBrush}" StrokeThickness="1.5" Fill="Transparent"/>
+                                <controls:PieceIcon Grid.Column="0" Kind="Settings" Width="20" Height="20"
+                                                   HorizontalAlignment="Left" Margin="16,0,0,0"/>
                                 <TextBlock Grid.Column="1" Text="{DynamicResource Lang_Nav_Settings}" FontSize="15" FontWeight="SemiBold"
                                            Foreground="{DynamicResource PieceTextPrimaryBrush}" VerticalAlignment="Center"/>
                             </Grid>
@@ -178,7 +198,7 @@
                         IsHitTestVisible="{Binding IsDefaultLoadingSpinnerVisible}">
                     <Border.Transitions>
                         <Transitions>
-                            <DoubleTransition Property="Opacity" Duration="0:0:0.250" Easing="{StaticResource PieceEaseInOut}" />
+                            <DoubleTransition Property="Opacity" Duration="{DynamicResource PieceMotionBase}" Easing="{StaticResource PieceEaseInOut}" />
                         </Transitions>
                     </Border.Transitions>
                     <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -218,13 +238,13 @@
 
         <!-- ════ STARTUP COVER (COVERS SIDEBAR & MAIN, FADES OUT 800ms) ════ -->
         <Grid Grid.Row="0"
-              Grid.RowSpan="2"
+              Grid.RowSpan="3"
               Background="#FF383838"
               IsVisible="{Binding IsStartupCoverVisible}"
               Opacity="{Binding StartupCoverOpacity}">
             <Grid.Transitions>
                 <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{StaticResource PieceMotionCoverFade}" Easing="{StaticResource PieceEaseInOut}" />
+                    <DoubleTransition Property="Opacity" Duration="{DynamicResource PieceMotionCoverFade}" Easing="{StaticResource PieceEaseInOut}" />
                 </Transitions>
             </Grid.Transitions>
             <controls:HatSpinner Width="160" Height="160" HorizontalAlignment="Center" VerticalAlignment="Center"

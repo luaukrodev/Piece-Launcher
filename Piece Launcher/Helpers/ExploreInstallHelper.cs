@@ -84,22 +84,48 @@ namespace Piece_Launcher.Helpers
         public static string? GetLoaderFilter(string? projectType, InstallTarget target)
             => (projectType ?? "mod") == "mod" ? target.Loader : null;
 
+        public static bool IsMod(string? projectType)
+            => string.IsNullOrWhiteSpace(projectType) || projectType.Equals("mod", StringComparison.OrdinalIgnoreCase);
+
+        public static bool IsVanilla(InstallTarget target)
+            => string.IsNullOrWhiteSpace(target.Loader) || target.Loader.Equals("vanilla", StringComparison.OrdinalIgnoreCase);
+
+        public static bool IsLoaderCompatible(string? targetLoader, IEnumerable<string>? projectLoaders)
+        {
+            if (string.IsNullOrWhiteSpace(targetLoader) || targetLoader.Equals("vanilla", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            if (projectLoaders == null)
+                return false;
+
+            var targetNorm = targetLoader.ToLowerInvariant();
+            return projectLoaders.Any(pl =>
+            {
+                var plNorm = pl.ToLowerInvariant();
+                if (plNorm == targetNorm) return true;
+                if (targetNorm == "quilt" && plNorm == "fabric") return true;
+                return false;
+            });
+        }
+
         public static bool IsCompatible(ExploreProjectVersion version, InstallTarget target, string? projectType)
         {
             if (string.IsNullOrEmpty(version.DownloadUrl)) return false;
 
+            // Mods CANNOT be installed on Minecraft Vanilla
+            if (IsMod(projectType) && IsVanilla(target))
+                return false;
+
+            // Mods require a compatible mod loader
+            if (IsMod(projectType))
+            {
+                if (!IsLoaderCompatible(target.Loader, version.Loaders))
+                    return false;
+            }
+
             if (target.GameVersion != null &&
                 !version.GameVersions.Contains(target.GameVersion, StringComparer.OrdinalIgnoreCase))
                 return false;
-
-            var loader = GetLoaderFilter(projectType, target);
-            if (loader != null)
-            {
-                bool ok = version.Loaders.Any(l =>
-                    l.Equals(loader, StringComparison.OrdinalIgnoreCase) ||
-                    (loader == "quilt" && l.Equals("fabric", StringComparison.OrdinalIgnoreCase)));
-                if (!ok) return false;
-            }
 
             return true;
         }

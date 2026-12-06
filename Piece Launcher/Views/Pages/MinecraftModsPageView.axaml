@@ -15,7 +15,7 @@
     </UserControl.Resources>
     <UserControl.Styles>
         <Style Selector="Button.piece">
-            <Setter Property="Height" Value="42"/>
+            <Setter Property="Height" Value="46"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
     </UserControl.Styles>
@@ -24,9 +24,10 @@
         <!-- MASTER VIEW: Search and Mod List -->
         <Grid IsVisible="{Binding IsMasterViewOpen}" RowDefinitions="Auto,*">
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource Lang_MinecraftMods_Title}" FontSize="32" FontWeight="Black" Foreground="{DynamicResource PieceTextPrimaryBrush}" IsVisible="{Binding IsBrowseView}"/>
-                    <TextBlock Text="{DynamicResource Lang_ModsManager_Title}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource PieceTextPrimaryBrush}" IsVisible="{Binding IsManagerView}"/>
+                <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="{DynamicResource Lang_MinecraftMods_Title}" Classes="PageTitle" IsVisible="{Binding IsBrowseView}"/>
+                    <TextBlock Text="{DynamicResource Lang_ModsManager_Title}" Classes="PageTitle" IsVisible="{Binding IsManagerView}"/>
+                    <TextBlock Text="{DynamicResource Lang_MinecraftMods_Subtitle}" Classes="PageSubtitle" IsVisible="{Binding IsBrowseView}"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                     <StackPanel Spacing="4">
@@ -46,8 +47,8 @@
                     <StackPanel Spacing="4">
                         <TextBlock Text="{DynamicResource Lang_ModsManager_ContentSectionTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Content="{DynamicResource Lang_ModsManager_Browse}" Command="{Binding ShowBrowseCommand}" Classes="piece" Classes.primary="{Binding IsBrowseView}" Padding="12,8"/>
-                            <Button Content="{DynamicResource Lang_ModsManager_Manage}" Command="{Binding ShowManagerCommand}" Classes="piece" Classes.primary="{Binding IsManagerView}" Padding="12,8"/>
+                            <Button Content="{DynamicResource Lang_ModsManager_Browse}" Command="{Binding ShowBrowseCommand}" Classes="piece" Classes.active="{Binding IsBrowseView}" Padding="12,8"/>
+                            <Button Content="{DynamicResource Lang_ModsManager_Manage}" Command="{Binding ShowManagerCommand}" Classes="piece" Classes.active="{Binding IsManagerView}" Padding="12,8"/>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
@@ -67,7 +68,7 @@
                     <!-- Mods List -->
                     <ScrollViewer Grid.Row="1" Padding="4,4,20,4">
                         <StackPanel Spacing="16">
-                            <TextBlock Text="{Binding StatusMessage}" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{DynamicResource PieceOrangeFaceBrush}"/>
+                            <TextBlock Text="{Binding StatusMessage}" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Classes="StatusMessage"/>
 
                             <ItemsControl ItemsSource="{Binding SearchResults}" IsVisible="{Binding !IsLoading}">
                                 <ItemsControl.ItemTemplate>
@@ -109,8 +110,9 @@
                                                     <TextBlock Text="{Binding Downloads, Converter={StaticResource CompactDownloadCountConverter}, StringFormat='↓ {0}'}" FontSize="11" Foreground="{DynamicResource PieceTextSecondaryBrush}" HorizontalAlignment="Right"/>
                                                     
                                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                                        <Button Content="{DynamicResource Lang_MinecraftMods_View}" Command="{Binding $parent[UserControl].((vm:MinecraftModsPageViewModel)DataContext).ViewProjectCommand}" CommandParameter="{Binding}" Classes="piece" Background="{DynamicResource ThemeSidebarBackgroundBrush}"/>
-                                                        <Button Content="{DynamicResource Lang_Versions_InstallBtn}" Command="{Binding $parent[UserControl].((vm:MinecraftModsPageViewModel)DataContext).InstallProjectCommand}" CommandParameter="{Binding}" Classes="piece primary" Background="{DynamicResource PieceOrangeFaceBrush}"/>
+                                                        <Button Content="{DynamicResource Lang_MinecraftMods_View}" Command="{Binding $parent[UserControl].((vm:MinecraftModsPageViewModel)DataContext).ViewProjectCommand}" CommandParameter="{Binding}" Classes="piece"/>
+                                                        <Button Content="{DynamicResource Lang_Versions_InstallBtn}" IsVisible="{Binding IsCompatible}" Command="{Binding $parent[UserControl].((vm:MinecraftModsPageViewModel)DataContext).InstallProjectCommand}" CommandParameter="{Binding}" Classes="piece primary"/>
+                                                        <Button Content="{DynamicResource Lang_MinecraftMods_Uncompatible}" IsVisible="{Binding !IsCompatible}" IsEnabled="False" Classes="piece" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
                                                     </StackPanel>
                                                 </StackPanel>
                                             </Grid>
@@ -133,6 +135,9 @@
                 <Border Grid.Column="1" Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2" CornerRadius="0" Padding="20">
                     <Grid RowDefinitions="*, Auto">
                         <StackPanel Grid.Row="0" Spacing="24">
+                            <TextBlock Text="{DynamicResource Lang_MinecraftMods_Filters}" FontSize="14" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
+
                             <!-- Popularity / Sort -->
                             <StackPanel Spacing="8">
                                 <TextBlock Text="{DynamicResource Lang_MinecraftMods_Sort}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
@@ -161,16 +166,11 @@
                                     CornerRadius="0">
                                 <Button Command="{Binding OpenModsFolderCommand}"
                                         Classes="piece" Padding="12,8"
-                                        HorizontalAlignment="Stretch"
-                                        Background="Transparent"
-                                        BorderThickness="0">
+                                        HorizontalAlignment="Stretch">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Path Width="18" Height="18"
-                                              Data="M 3,6 L 9,6 L 11,8 L 21,8 L 21,18 L 3,18 Z"
-                                              Fill="Transparent"
-                                              Stroke="{DynamicResource PieceTextPrimaryBrush}"
-                                              StrokeThickness="1.6"
-                                              VerticalAlignment="Center"/>
+                                        <controls:PieceIcon Kind="Folder" Width="18" Height="18"
+                                                            Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                                            VerticalAlignment="Center"/>
                                         <TextBlock Text="{DynamicResource Lang_MinecraftMods_OpenModsFolder}"
                                                    VerticalAlignment="Center"/>
                                     </StackPanel>
@@ -179,14 +179,14 @@
                             <TextBlock Text="{DynamicResource Lang_MinecraftMods_Source}" FontSize="11" Foreground="{DynamicResource PieceTextSecondaryBrush}" HorizontalAlignment="Center"/>
                             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
                                 <Button Command="{Binding SelectSourceCommand}" CommandParameter="Modrinth"
-                                        Classes="piece" Classes.primary="{Binding IsModrinthSelected}" Padding="8,6">
+                                        Classes="piece" Classes.active="{Binding IsModrinthSelected}" Padding="8,6">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <Image Source="avares://Piece%20Launcher/Assets/modrinth_logo.png" Width="22" Height="22" Stretch="Uniform"/>
                                         <TextBlock Text="Modrinth" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 <Button Command="{Binding SelectSourceCommand}" CommandParameter="CurseForge"
-                                        Classes="piece" Classes.primary="{Binding IsCurseForgeSelected}" Padding="8,6">
+                                        Classes="piece" Classes.active="{Binding IsCurseForgeSelected}" Padding="8,6">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <Image Source="avares://Piece%20Launcher/Assets/curseforge_logo.png" Width="22" Height="22" Stretch="Uniform"/>
                                         <TextBlock Text="CurseForge" VerticalAlignment="Center"/>
@@ -217,7 +217,7 @@
                 </Border>
                 <ScrollViewer Grid.Row="1" Padding="4,0,4,12">
                     <StackPanel Spacing="10">
-                        <TextBlock Text="{Binding StatusMessage}" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{DynamicResource PieceOrangeFaceBrush}"/>
+                        <TextBlock Text="{Binding StatusMessage}" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Classes="StatusMessage"/>
                         <TextBlock Text="{DynamicResource Lang_ModsManager_Empty}" IsVisible="{Binding !HasInstalledContent}" Foreground="{DynamicResource PieceTextSecondaryBrush}" Margin="8"/>
                         <ItemsControl ItemsSource="{Binding FilteredInstalledContent}">
                             <ItemsControl.ItemTemplate>
@@ -253,34 +253,38 @@
             <pages:ModDetailPageView DataContext="{Binding DetailViewModel}" />
         </Grid>
 
-        <!-- VALIDATION POPUP OVERLAY -->
-        <Border IsVisible="{Binding ShowValidationPopup}" 
-                Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2"
-                CornerRadius="0" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,40,0,0">
+        <!-- VALIDATION TOAST OVERLAY -->
+        <Border IsVisible="{Binding ShowValidationPopup}"
+                Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource PieceOrangeFaceBorderBrush}" BorderThickness="2"
+                CornerRadius="0" Padding="16,12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,40,0,0" MaxWidth="520">
             <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock Text="⚠️" FontSize="20" VerticalAlignment="Center"/>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource Lang_MinecraftMods_IncompatibleVersion}" FontWeight="Bold" Foreground="{DynamicResource PieceOrangeFaceBrush}"/>
-                    <TextBlock Text="{DynamicResource Lang_MinecraftMods_NoCompatibleVersionInfo}" FontSize="12" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                <controls:PieceIcon Kind="Warning" Width="20" Height="20"
+                                   Stroke="{DynamicResource PieceOrangeFaceBorderBrush}"
+                                   VerticalAlignment="Center"/>
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{DynamicResource Lang_MinecraftMods_IncompatibleVersion}" FontWeight="Bold" Foreground="{DynamicResource PieceOrangeFaceBorderBrush}"/>
+                    <TextBlock Text="{DynamicResource Lang_MinecraftMods_NoCompatibleVersionInfo}" Classes="StatusMessage"/>
                 </StackPanel>
             </StackPanel>
         </Border>
 
-        <Border IsVisible="{Binding ShowRemoveConfirmation}"
-                Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2"
-                Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480">
-            <StackPanel Spacing="12">
-                <TextBlock Text="{Binding PendingRemovalName}" FontSize="18" FontWeight="Bold"/>
-                <TextBlock Text="{DynamicResource Lang_ModsManager_RemovePrompt}" TextWrapping="Wrap"/>
-                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                    <Button Content="{DynamicResource Lang_ModsManager_Cancel}" Command="{Binding CancelRemoveContentCommand}" Classes="piece"/>
-                    <Button Content="{DynamicResource Lang_ModsManager_ConfirmRemove}" Command="{Binding ConfirmRemoveContentCommand}" Classes="piece primary"/>
+        <Grid IsVisible="{Binding ShowRemoveConfirmation}" Panel.ZIndex="10">
+            <Border Background="{DynamicResource PieceModalScrimBrush}"/>
+            <Border Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2"
+                    Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center" Width="440">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{Binding PendingRemovalName}" FontSize="18" FontWeight="Bold"/>
+                    <TextBlock Text="{DynamicResource Lang_ModsManager_RemovePrompt}" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button Content="{DynamicResource Lang_ModsManager_Cancel}" Command="{Binding CancelRemoveContentCommand}" Classes="piece"/>
+                        <Button Content="{DynamicResource Lang_ModsManager_ConfirmRemove}" Command="{Binding ConfirmRemoveContentCommand}" Classes="piece primary"/>
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
-        </Border>
+            </Border>
+        </Grid>
 
         <Grid IsVisible="{Binding IsInstanceManagerOpen}">
-            <Border Background="#99000000"/>
+            <Border Background="{DynamicResource PieceModalScrimBrush}"/>
             <Border Background="{DynamicResource ThemeCardBackgroundBrush}"
                     BorderBrush="{DynamicResource ThemeCardBorderBrush}"
                     BorderThickness="2"
@@ -316,8 +320,33 @@
                             </ItemsControl>
 
                             <Border Height="1" Background="{DynamicResource ThemeCardBorderBrush}" Margin="0,4"/>
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <TextBlock Text="{DynamicResource Lang_InstanceManager_Backups}" FontSize="17" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="{DynamicResource Lang_InstanceManager_RefreshBackups}" Command="{Binding RefreshInstanceBackupsCommand}" Classes="piece" Padding="12,8"/>
+                                <Button Grid.Column="2" Content="{DynamicResource Lang_InstanceManager_CreateBackup}" Command="{Binding CreateInstanceBackupCommand}" IsEnabled="{Binding !IsCreatingBackup}" Classes="piece primary" Padding="12,8"/>
+                            </Grid>
+                            <TextBlock Text="{Binding SelectedInstance.Name}" FontWeight="SemiBold" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                            <TextBlock Text="{DynamicResource Lang_InstanceManager_NoBackups}" IsVisible="{Binding !HasSelectedInstanceBackups}" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                            <ItemsControl ItemsSource="{Binding SelectedInstanceBackups}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="models:MinecraftInstanceBackupEntry">
+                                        <Border Background="{DynamicResource ThemeSidebarBackgroundBrush}" BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1" Padding="10" Margin="0,0,0,6">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="3">
+                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding SizeText}" FontSize="12" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="{DynamicResource Lang_InstanceManager_RestoreBackup}" Command="{Binding $parent[UserControl].((vm:MinecraftModsPageViewModel)DataContext).RequestRestoreInstanceBackupCommand}" CommandParameter="{Binding}" IsEnabled="{Binding !$parent[UserControl].((vm:MinecraftModsPageViewModel)DataContext).IsRestoringBackup}" Classes="piece"/>
+                                                <Button Grid.Column="2" Content="{DynamicResource Lang_InstanceManager_DeleteBackup}" Command="{Binding $parent[UserControl].((vm:MinecraftModsPageViewModel)DataContext).DeleteInstanceBackupCommand}" CommandParameter="{Binding}" IsEnabled="{Binding !$parent[UserControl].((vm:MinecraftModsPageViewModel)DataContext).IsRestoringBackup}" Classes="piece"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Border Height="1" Background="{DynamicResource ThemeCardBorderBrush}" Margin="0,4"/>
                             <TextBlock Text="{DynamicResource Lang_InstanceManager_Create}" FontSize="17" FontWeight="Bold"/>
-                            <TextBlock Text="{Binding StatusMessage}" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{DynamicResource PieceOrangeFaceBrush}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding StatusMessage}" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Classes="StatusMessage" TextWrapping="Wrap"/>
                             <StackPanel IsVisible="{Binding IsInstanceInstallProgressVisible}" Spacing="6">
                                 <TextBlock Text="{Binding InstanceInstallProgressText}" TextWrapping="Wrap" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
@@ -354,24 +383,47 @@
             </Border>
         </Grid>
 
-        <Border IsVisible="{Binding ShowDeleteInstanceConfirmation}"
-                Background="{DynamicResource ThemeCardBackgroundBrush}"
-                BorderBrush="{DynamicResource ThemeCardBorderBrush}"
-                BorderThickness="2"
-                Padding="20"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                MaxWidth="480">
-            <StackPanel Spacing="12">
-                <TextBlock Text="{Binding PendingDeleteInstanceName}" FontSize="18" FontWeight="Bold"/>
-                <TextBlock Text="{DynamicResource Lang_InstanceManager_DeletePrompt}" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding StatusMessage}" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{DynamicResource PieceOrangeFaceBrush}" TextWrapping="Wrap"/>
-                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                    <Button Content="{DynamicResource Lang_ModsManager_Cancel}" Command="{Binding CancelDeleteInstanceCommand}" Classes="piece"/>
-                    <Button Content="{DynamicResource Lang_InstanceManager_ConfirmDelete}" Command="{Binding ConfirmDeleteInstanceCommand}" Classes="piece primary"/>
+        <Grid IsVisible="{Binding ShowDeleteInstanceConfirmation}" Panel.ZIndex="10">
+            <Border Background="{DynamicResource PieceModalScrimBrush}"/>
+            <Border Background="{DynamicResource ThemeCardBackgroundBrush}"
+                    BorderBrush="{DynamicResource ThemeCardBorderBrush}"
+                    BorderThickness="2"
+                    Padding="20"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Width="440">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{Binding PendingDeleteInstanceName}" FontSize="18" FontWeight="Bold"/>
+                    <TextBlock Text="{DynamicResource Lang_InstanceManager_DeletePrompt}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding StatusMessage}" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Classes="StatusMessage" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button Content="{DynamicResource Lang_ModsManager_Cancel}" Command="{Binding CancelDeleteInstanceCommand}" Classes="piece"/>
+                        <Button Content="{DynamicResource Lang_InstanceManager_ConfirmDelete}" Command="{Binding ConfirmDeleteInstanceCommand}" Classes="piece primary"/>
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
-        </Border>
+            </Border>
+        </Grid>
+
+        <Grid IsVisible="{Binding ShowRestoreBackupConfirmation}" Panel.ZIndex="10">
+            <Border Background="{DynamicResource PieceModalScrimBrush}"/>
+            <Border Background="{DynamicResource ThemeCardBackgroundBrush}"
+                    BorderBrush="{DynamicResource ThemeCardBorderBrush}"
+                    BorderThickness="2"
+                    Padding="20"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Width="440">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{DynamicResource Lang_InstanceManager_RestoreBackupTitle}" FontSize="18" FontWeight="Bold"/>
+                    <TextBlock Text="{DynamicResource Lang_InstanceManager_RestoreBackupPrompt}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding PendingRestoreBackup.DisplayName}" FontWeight="SemiBold"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button Content="{DynamicResource Lang_ModsManager_Cancel}" Command="{Binding CancelRestoreInstanceBackupCommand}" IsEnabled="{Binding !IsRestoringBackup}" Classes="piece"/>
+                        <Button Content="{DynamicResource Lang_InstanceManager_ConfirmRestore}" Command="{Binding ConfirmRestoreInstanceBackupCommand}" IsEnabled="{Binding !IsRestoringBackup}" Classes="piece primary"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 
 </UserControl>

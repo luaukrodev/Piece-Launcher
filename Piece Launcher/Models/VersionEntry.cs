@@ -43,6 +43,7 @@ namespace Piece_Launcher.Models
         }
 
         public Bitmap? LoaderIcon => GetLoaderIcon(Name);
+        public bool HasLoaderIcon => LoaderIcon is not null;
 
         public VersionEntry(string name, string type, DateTimeOffset releaseTime, bool isInstalled)
         {

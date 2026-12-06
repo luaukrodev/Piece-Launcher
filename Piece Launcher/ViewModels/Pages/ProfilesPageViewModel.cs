@@ -42,6 +42,8 @@ namespace Piece_Launcher.ViewModels.Pages
         private int _pendingSkinLoads;
 
         public bool HasStatusMessage => !string.IsNullOrEmpty(StatusMessage);
+
+        public bool CanAddOfflineProfile => !string.IsNullOrWhiteSpace(NewProfileName);
         
         // This relies on the fact that the collection reference doesn't change, 
         // just its contents. We need to raise property changed when it's empty.
@@ -114,14 +116,32 @@ namespace Piece_Launcher.ViewModels.Pages
         private void ToggleAddForm()
         {
             ShowAddProfileForm = !ShowAddProfileForm;
-            if (ShowAddProfileForm) NewProfileName = "Steve";
+            if (ShowAddProfileForm)
+            {
+                NewProfileName = "Steve";
+            }
+            else
+            {
+                StatusMessage = null;
+            }
         }
 
-        [RelayCommand]
+        partial void OnNewProfileNameChanged(string value)
+        {
+            AddOfflineProfileCommand.NotifyCanExecuteChanged();
+        }
+
+        [RelayCommand(CanExecute = nameof(CanAddOfflineProfile))]
         private void AddOfflineProfile()
         {
             var name = NewProfileName.Trim();
             if (string.IsNullOrEmpty(name)) return;
+
+            if (UserProfiles.Any(profile => string.Equals(profile.Name, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                StatusMessage = LocalizationHelper.Format("Lang_Profiles_NameExists", name);
+                return;
+            }
 
             var profile = new ProfileEntry { Name = name, Type = ProfileType.Offline };
             profile.HeadImage = SkinTextureService.CreateHeadImage(SkinTextureService.GetDefaultSkin());
@@ -129,6 +149,7 @@ namespace Piece_Launcher.ViewModels.Pages
             LoadHeadImage(profile);
             SelectedProfile = profile;
             ShowAddProfileForm = false;
+            StatusMessage = LocalizationHelper.Format("Lang_Profiles_OfflineCreated", name);
         }
 
         [RelayCommand]

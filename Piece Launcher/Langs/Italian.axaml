@@ -22,6 +22,11 @@
     <sys:String x:Key="Lang_Global_Close">Chiudi</sys:String>
     <sys:String x:Key="Lang_Home_ReadyToPlay">PRONTO PER GIOCARE</sys:String>
     <sys:String x:Key="Lang_JavaEdition_Greeting">Giochiamo,</sys:String>
+    <sys:String x:Key="Lang_Home_Welcome">Benvenuto!</sys:String>
+    <sys:String x:Key="Lang_Home_NoVersions">Nessuna versione installata</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepProfile">Scegli un profilo per giocare</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepVersion">Scegli una versione per giocare</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepInstall">Installa una versione per giocare</sys:String>
     <sys:String x:Key="Lang_JavaEdition_SelectProfile">Seleziona profilo</sys:String>
     <sys:String x:Key="Lang_JavaEdition_SelectVersion">Seleziona versione</sys:String>
     <sys:String x:Key="Lang_Home_ChooseVersion">Scegli una versione e inizia a giocare.</sys:String>
@@ -30,12 +35,16 @@
     <sys:String x:Key="Lang_Profiles_Title">PROFILI</sys:String>
     <sys:String x:Key="Lang_Profiles_Subtitle">I miei profili</sys:String>
     <sys:String x:Key="Lang_Profiles_NewProfile">Nuovo profilo</sys:String>
+    <sys:String x:Key="Lang_Profiles_CloseProfileCreation">Chiudi creazione profilo</sys:String>
+    <sys:String x:Key="Lang_Profiles_CreateDescription">Dai un nome a un profilo offline (1–16 caratteri) oppure accedi con Microsoft per giocare online e usare le skin.</sys:String>
     <sys:String x:Key="Lang_Profiles_ProfileNameWatermark">Nome del profilo...</sys:String>
     <sys:String x:Key="Lang_Profiles_AddOffline">Aggiungi offline</sys:String>
     <sys:String x:Key="Lang_Profiles_NoProfiles">Nessun profilo</sys:String>
     <sys:String x:Key="Lang_Profiles_ClickToAdd">Fai clic su "Nuovo profilo" per aggiungerne uno</sys:String>
     <sys:String x:Key="Lang_Profiles_Remove">Rimuovi</sys:String>
     <sys:String x:Key="Lang_Profiles_Manage">Gestisci profilo</sys:String>
+    <sys:String x:Key="Lang_Profiles_NameExists">Esiste già un profilo chiamato “{0}”.</sys:String>
+    <sys:String x:Key="Lang_Profiles_OfflineCreated">Profilo “{0}” creato.</sys:String>
     <sys:String x:Key="Lang_Versions_Title">Versioni</sys:String>
     <sys:String x:Key="Lang_Versions_DownloadVersions">Scarica versioni</sys:String>
     <sys:String x:Key="Lang_Versions_ManageVersions">Gestisci versioni</sys:String>
@@ -86,6 +95,9 @@
     <sys:String x:Key="Lang_Versions_TargetMinecraft">Versione Minecraft di destinazione:</sys:String>
     <sys:String x:Key="Lang_Versions_SelectLoader">Seleziona mod loader</sys:String>
     <sys:String x:Key="Lang_Versions_LoaderVersion">Versione del loader</sys:String>
+    <sys:String x:Key="Lang_Versions_RefreshPage">Aggiorna pagina</sys:String>
+    <sys:String x:Key="Lang_Versions_LoadingLoaderVersions">Caricamento delle versioni dei loader...</sys:String>
+    <sys:String x:Key="Lang_Versions_RefreshFailed">Impossibile aggiornare la pagina: {0}</sys:String>
     <sys:String x:Key="Lang_Versions_SelectVersionWatermark">Seleziona versione...</sys:String>
     <sys:String x:Key="Lang_Versions_Recommended">Consigliato</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_Title">Mod di Minecraft</sys:String>
@@ -198,6 +210,12 @@
     <sys:String x:Key="Lang_Settings_DesertSandTheme">Sabbia del deserto</sys:String>
     <sys:String x:Key="Lang_Settings_MonochromeTheme">Monocromatico</sys:String>
     <sys:String x:Key="Lang_Settings_LightTheme">Chiaro</sys:String>
+    <sys:String x:Key="Lang_Settings_CyberPinkTheme">Cyber rosa</sys:String>
+    <sys:String x:Key="Lang_Settings_ArcticLightTheme">Artico chiaro</sys:String>
+    <sys:String x:Key="Lang_Settings_AmberGoldTheme">Ambra dorata</sys:String>
+    <sys:String x:Key="Lang_Settings_MintDarkTheme">Menta scuro</sys:String>
+    <sys:String x:Key="Lang_Settings_GraphiteLightTheme">Grafite chiaro</sys:String>
+    <sys:String x:Key="Lang_Settings_BlackWhiteTheme">Bianco e nero</sys:String>
     <sys:String x:Key="Lang_Status_SelectProfile">Seleziona prima un profilo.</sys:String>
     <sys:String x:Key="Lang_Status_SelectVersion">Seleziona prima una versione.</sys:String>
     <sys:String x:Key="Lang_Status_Starting">Avvio in corso...</sys:String>
@@ -209,4 +227,29 @@
     <sys:String x:Key="Lang_Progress_Initializing">Preparazione</sys:String>
     <sys:String x:Key="Lang_Progress_Downloading">Download in corso</sys:String>
     <sys:String x:Key="Lang_Progress_Completed">Completato</sys:String>
+    <sys:String x:Key="Lang_MinecraftMods_Uncompatible">Uncompatible</sys:String>
+    <sys:String x:Key="Lang_ModDetail_UncompatibleVersion">Uncompatible version</sys:String>
+
+    <!-- Performance & Optimization -->
+    <sys:String x:Key="Lang_Settings_Performance">Prestazioni</sys:String>
+    <sys:String x:Key="Lang_Settings_AutoOptimization">Usa raccomandazione automatica basata sul tuo PC</sys:String>
+    <sys:String x:Key="Lang_Settings_AutoOptimizationDescription">Analizza i core del processore e la RAM disponibile per bilanciare fluidità visiva e reattività del sistema.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptimizationLevel">Livello di ottimizzazione</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Automatic">Automatico</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Light">Leggero</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Low">Basso</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Medium">Medio</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_High">Alto</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Maximum">Massimo</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Light">Animazioni complete e transizioni fluide. Consigliato per PC potenti.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Low">Tempi di animazione leggermente ridotti e pre-caricamento all'avvio attivato. Prestazioni bilanciate.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Medium">Animazioni rapide e pre-caricamento all'avvio. Ideale per l'uso quotidiano.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_High">Animazioni rimosse, transizioni istantanee e pulizia memoria aggressiva. Consigliato per PC modesti.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Maximum">Massima velocità. Tutte le animazioni rimosse, minimo consumo CPU e pre-caricamento attivo.</sys:String>
+    <sys:String x:Key="Lang_Settings_RunHelperService">Pre-carica ora</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceRunning">Pre-caricamento dei manifesti e metadati...</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceComplete">Pre-caricamento completato con successo ({0} elementi in cache).</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceNone">Nessun pre-caricamento recente registrato. Viene eseguito automaticamente all'avvio del PC.</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceRunningProcess">● In esecuzione in background</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceStopped">○ Inattivo</sys:String>
 </ResourceDictionary>

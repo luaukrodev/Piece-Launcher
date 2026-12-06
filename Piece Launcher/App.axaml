@@ -3,6 +3,7 @@
              x:Class="Piece_Launcher.App"
              xmlns:pages="using:Piece_Launcher.Views.Pages"
              xmlns:vm="using:Piece_Launcher.ViewModels.Pages"
+             xmlns:controls="using:Piece_Launcher.Controls"
              RequestedThemeVariant="Dark">
 
     <Application.DataTemplates>
@@ -44,6 +45,12 @@
     <Application.Styles>
         <FluentTheme />
 
+        <Style Selector="controls|PieceIcon">
+            <Setter Property="Stroke" Value="{DynamicResource PieceTextSecondaryBrush}" />
+            <Setter Property="Fill" Value="Transparent" />
+            <Setter Property="StrokeThickness" Value="1.5" />
+        </Style>
+
         <!-- ═══ SIDEBAR BUTTON ═══ -->
         <!-- ═══ PLAY BUTTON ═══ -->
         <!-- ═══ MICROSOFT BUTTON ═══ -->
@@ -55,6 +62,30 @@
             <Setter Property="BorderThickness" Value="2"/>
             <Setter Property="CornerRadius" Value="0"/>
             <Setter Property="Padding" Value="20,16"/>
+        </Style>
+        <Style Selector="TextBlock.PageTitle">
+            <Setter Property="FontSize" Value="32"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="Foreground" Value="{DynamicResource PieceTextPrimaryBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.PageSubtitle">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource PieceTextSecondaryBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="TextBlock.StatusMessage">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource PieceTextSecondaryBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="TextBlock.ErrorMessage">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource PieceOrangeFaceBorderBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="controls|SkeletonBlock">
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Background" Value="{DynamicResource PieceTextSecondaryBrush}"/>
         </Style>
         <Style Selector="TextBlock.SectionLabel">
             <Setter Property="FontSize" Value="14"/>

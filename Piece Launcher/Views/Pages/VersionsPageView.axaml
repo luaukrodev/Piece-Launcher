@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Piece_Launcher.ViewModels.Pages"
              xmlns:models="using:Piece_Launcher.Models"
+             xmlns:controls="using:Piece_Launcher.Controls"
              x:Class="Piece_Launcher.Views.Pages.VersionsPageView"
              x:DataType="vm:VersionsPageViewModel">
 
@@ -10,21 +11,41 @@
         <!-- ═══ ROW 0: HEADER ═══ -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
             <StackPanel Grid.Column="0" Spacing="4">
-                <TextBlock Text="{DynamicResource Lang_Versions_Title}" FontSize="28" FontWeight="Black" Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
-                <TextBlock Text="{DynamicResource Lang_Versions_Subtitle}" FontSize="12" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                <TextBlock Text="{DynamicResource Lang_Versions_Title}" Classes="PageTitle"/>
+                <TextBlock Text="{DynamicResource Lang_Versions_Subtitle}" Classes="PageSubtitle"/>
             </StackPanel>
+            <Button Grid.Column="1" Classes="piece" Command="{Binding RefreshPageCommand}"
+                    IsEnabled="{Binding !IsRefreshingPage}" Padding="12,8" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:PieceIcon Kind="Refresh" Width="16" Height="16"
+                                        Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                        VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource Lang_Versions_RefreshPage}" FontSize="12"
+                               FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
         </Grid>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
             <Button Classes="piece" Classes.active="{Binding !IsManageVersionsView}"
-                    Command="{Binding ShowDownloadVersionsCommand}" Width="160" Height="44" Padding="10,4">
-                <TextBlock Text="{DynamicResource Lang_Versions_DownloadVersions}"
-                           TextWrapping="Wrap" TextAlignment="Center"/>
+                    Command="{Binding ShowDownloadVersionsCommand}" Height="46" Padding="16,0">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <controls:PieceIcon Kind="Download" Width="15" Height="15"
+                                       Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                       VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource Lang_Versions_DownloadVersions}" FontSize="12" FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
             </Button>
             <Button Classes="piece" Classes.active="{Binding IsManageVersionsView}"
-                    Command="{Binding ShowManageVersionsCommand}" Width="160" Height="44" Padding="10,4">
-                <TextBlock Text="{DynamicResource Lang_Versions_ManageVersions}"
-                           TextWrapping="Wrap" TextAlignment="Center"/>
+                    Command="{Binding ShowManageVersionsCommand}" Height="46" Padding="16,0">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <controls:PieceIcon Kind="Versions" Width="15" Height="15"
+                                       Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                       VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource Lang_Versions_ManageVersions}" FontSize="12" FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
             </Button>
         </StackPanel>
 
@@ -34,7 +55,7 @@
             <Border IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" 
                     Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2"
                     Padding="14,8">
-                <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource PieceOrangeFaceBorderBrush}" FontSize="12" FontWeight="Medium"/>
+                <TextBlock Text="{Binding StatusMessage}" Classes="StatusMessage"/>
             </Border>
         </StackPanel>
 
@@ -95,12 +116,35 @@
                                                 <TextBlock Text="{Binding DisplayType}" FontSize="11"
                                                            Foreground="{DynamicResource PieceTextSecondaryBrush}" />
                                             </StackPanel>
-                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
-                                                <TextBlock Text="{DynamicResource Lang_Versions_Installed}" IsVisible="{Binding IsInstalled}"
-                                                           FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PieceOrangeFaceBorderBrush}" />
-                                                <TextBlock Text="{DynamicResource Lang_Versions_InstallBtn}" IsVisible="{Binding !IsInstalled}"
-                                                           FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PieceTextSecondaryBrush}" />
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="4">
+                                                <Border IsVisible="{Binding IsInstalled}" Padding="8,3"
+                                                        Background="Transparent"
+                                                        BorderBrush="{DynamicResource PieceOrangeFaceBorderBrush}" BorderThickness="1">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <controls:PieceIcon Kind="Check" Width="10" Height="10"
+                                                                           Stroke="{DynamicResource PieceOrangeFaceBorderBrush}"
+                                                                           VerticalAlignment="Center" />
+                                                        <TextBlock Text="{DynamicResource Lang_Versions_Installed}" FontSize="10"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{DynamicResource PieceOrangeFaceBorderBrush}"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border IsVisible="{Binding !IsInstalled}" Padding="8,3"
+                                                        Background="Transparent"
+                                                        BorderBrush="{DynamicResource PieceBlueFaceBorderBrush}" BorderThickness="1">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <controls:PieceIcon Kind="Download" Width="10" Height="10"
+                                                                           Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                                                           VerticalAlignment="Center" />
+                                                        <TextBlock Text="{DynamicResource Lang_Versions_InstallBtn}" FontSize="10"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{DynamicResource PieceTextPrimaryBrush}"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
                                                 <TextBlock Text="{Binding ReleaseTime, StringFormat='{}{0:dd/MM/yyyy}'}" FontSize="10"
+                                                           HorizontalAlignment="Right"
                                                            Foreground="{DynamicResource PieceTextSecondaryBrush}" />
                                             </StackPanel>
                                         </Grid>
@@ -112,7 +156,7 @@
                                             Command="{Binding $parent[ListBox].((vm:VersionsPageViewModel)DataContext).RequestDuplicateVersionCommand}"
                                             CommandParameter="{Binding}">
                                         <StackPanel Spacing="2" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <TextBlock Text="+" FontSize="16" FontWeight="Bold"/>
+                                            <controls:PieceIcon Kind="Plus" Width="16" Height="16" HorizontalAlignment="Center"/>
                                             <TextBlock Text="{DynamicResource Lang_Versions_InstallCopy}" FontSize="10"
                                                        TextWrapping="Wrap" TextAlignment="Center"/>
                                         </StackPanel>
@@ -125,9 +169,11 @@
             </Border>
 
             <!-- ─── RIGHT COLUMN: MOD LOADERS HUB ─── -->
-            <Border Grid.Column="2" Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2" Padding="18">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,4,16,4">
-                    <StackPanel Spacing="16">
+            <Grid Grid.Column="2">
+                <Border IsVisible="{Binding !IsLoadingLoaderVersions}"
+                        Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2" Padding="18">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,4,16,4">
+                        <StackPanel Spacing="16">
                         <!-- Hub Title -->
                         <StackPanel Spacing="2">
                             <TextBlock Text="{DynamicResource Lang_Versions_ModLoaders}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
@@ -139,7 +185,7 @@
                             <TextBlock Text="{DynamicResource Lang_Versions_TargetMinecraft}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
                             <ComboBox ItemsSource="{Binding MinecraftReleaseVersions}" 
                                       SelectedItem="{Binding SelectedMinecraftVersion}" 
-                                      HorizontalAlignment="Stretch" CornerRadius="0"/>
+                                      HorizontalAlignment="Stretch"/>
                         </StackPanel>
 
                         <!-- Step 2: Choose Loader -->
@@ -198,35 +244,35 @@
                             </Grid>
                         </StackPanel>
 
-                        <!-- Step 3: Choose Loader Version -->
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{DynamicResource Lang_Versions_LoaderVersion}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
+                            <!-- Step 3: Choose Loader Version -->
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{DynamicResource Lang_Versions_LoaderVersion}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
 
-                            <ComboBox ItemsSource="{Binding AvailableLoaderVersions}" 
-                                      SelectedItem="{Binding SelectedLoaderVersionEntry}" 
-                                      HorizontalAlignment="Stretch" CornerRadius="0"
-                                      PlaceholderText="{DynamicResource Lang_Versions_SelectVersionWatermark}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate DataType="models:LoaderVersionEntry">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Text="{Binding Version}" FontWeight="SemiBold"/>
-                                            <StackPanel Orientation="Horizontal" Spacing="3" IsVisible="{Binding IsRecommended}">
-                                                <TextBlock Text="★" Foreground="{DynamicResource PieceOrangeFaceBrush}" FontSize="11" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{DynamicResource Lang_Versions_Recommended}" Foreground="{DynamicResource PieceOrangeFaceBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                <ComboBox ItemsSource="{Binding AvailableLoaderVersions}"
+                                          SelectedItem="{Binding SelectedLoaderVersionEntry}"
+                                          HorizontalAlignment="Stretch"
+                                          PlaceholderText="{DynamicResource Lang_Versions_SelectVersionWatermark}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate DataType="models:LoaderVersionEntry">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{Binding Version}" FontWeight="SemiBold"/>
+                                                <StackPanel Orientation="Horizontal" Spacing="3" IsVisible="{Binding IsRecommended}">
+                                                    <TextBlock Text="★" Foreground="{DynamicResource PieceOrangeFaceBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{DynamicResource Lang_Versions_Recommended}" Foreground="{DynamicResource PieceOrangeFaceBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Spacing="3" IsVisible="{Binding IsInstalled}">
+                                                    <TextBlock Text="✓" Foreground="{DynamicResource PieceOrangeFaceBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{DynamicResource Lang_Versions_Installed}" Foreground="{DynamicResource PieceOrangeFaceBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                                </StackPanel>
                                             </StackPanel>
-                                            <StackPanel Orientation="Horizontal" Spacing="3" IsVisible="{Binding IsInstalled}">
-                                                <TextBlock Text="✓" Foreground="{DynamicResource PieceOrangeFaceBrush}" FontSize="11" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{DynamicResource Lang_Versions_Installed}" Foreground="{DynamicResource PieceOrangeFaceBrush}" FontSize="11" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                        </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
 
                         <!-- Step 4: Installation status badge (if already installed) -->
                         <Border IsVisible="{Binding IsCurrentLoaderInstalled}" 
-                                Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource PieceOrangeFaceBorderBrush}" BorderThickness="2" CornerRadius="0" Padding="12,8">
+                                Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource PieceOrangeFaceBorderBrush}" BorderThickness="2" Padding="12,8">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBlock Text="✓" Foreground="{DynamicResource PieceOrangeFaceBrush}" FontWeight="Bold"/>
                                 <TextBlock Text="{DynamicResource Lang_Versions_LoaderAlreadyInstalled}" Foreground="{DynamicResource PieceTextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
@@ -241,41 +287,242 @@
                                 <TextBlock Text="{Binding SelectedLoader}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                    </StackPanel>
-                </ScrollViewer>
-            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <Border IsVisible="{Binding IsLoadingLoaderVersions}"
+                        Background="{DynamicResource ThemeCardBackgroundBrush}"
+                        BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2" Padding="18">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,4,16,4">
+                        <StackPanel Spacing="16">
+                            <StackPanel Spacing="2">
+                                <controls:SkeletonBlock>
+                                    <TextBlock Text="{DynamicResource Lang_Versions_ModLoaders}" FontSize="15"
+                                               FontWeight="Bold" Opacity="0"/>
+                                </controls:SkeletonBlock>
+                                <controls:SkeletonBlock>
+                                    <TextBlock Text="{DynamicResource Lang_Versions_ModLoadersDesc}" FontSize="11"
+                                               Opacity="0"/>
+                                </controls:SkeletonBlock>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <controls:SkeletonBlock>
+                                    <TextBlock Text="{DynamicResource Lang_Versions_TargetMinecraft}" FontSize="12"
+                                               FontWeight="SemiBold" Opacity="0"/>
+                                </controls:SkeletonBlock>
+                                <controls:SkeletonBlock Height="44"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="8">
+                                <controls:SkeletonBlock>
+                                    <TextBlock Text="{DynamicResource Lang_Versions_SelectLoader}" FontSize="12"
+                                               FontWeight="SemiBold" Opacity="0"/>
+                                </controls:SkeletonBlock>
+                                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                                      ColumnSpacing="8" RowSpacing="8">
+                                    <Border Grid.Row="0" Grid.Column="0" Height="54" Padding="8,6"
+                                            Background="{DynamicResource PieceBlueFaceBrush}"
+                                            BorderBrush="{DynamicResource PieceBlueFaceBorderBrush}" BorderThickness="2">
+                                        <Grid ColumnDefinitions="24,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="4">
+                                            <controls:SkeletonBlock Grid.RowSpan="2" Width="20" Height="20"
+                                                                    VerticalAlignment="Center"/>
+                                            <controls:SkeletonBlock Grid.Row="0" Grid.Column="1" VerticalAlignment="Bottom"
+                                                                   >
+                                                <TextBlock Text="Fabric" FontSize="12" FontWeight="Bold" Opacity="0"/>
+                                            </controls:SkeletonBlock>
+                                            <controls:SkeletonBlock Grid.Row="1" Grid.Column="1">
+                                                <TextBlock Text="{DynamicResource Lang_Versions_FabricDesc}" FontSize="9" Opacity="0"/>
+                                            </controls:SkeletonBlock>
+                                        </Grid>
+                                    </Border>
+                                    <Border Grid.Row="0" Grid.Column="1" Height="54" Padding="8,6"
+                                            Background="{DynamicResource PieceBlueFaceBrush}"
+                                            BorderBrush="{DynamicResource PieceBlueFaceBorderBrush}" BorderThickness="2">
+                                        <Grid ColumnDefinitions="24,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="4">
+                                            <controls:SkeletonBlock Grid.RowSpan="2" Width="20" Height="20"
+                                                                    VerticalAlignment="Center"/>
+                                            <controls:SkeletonBlock Grid.Row="0" Grid.Column="1" VerticalAlignment="Bottom"
+                                                                   >
+                                                <TextBlock Text="Forge" FontSize="12" FontWeight="Bold" Opacity="0"/>
+                                            </controls:SkeletonBlock>
+                                            <controls:SkeletonBlock Grid.Row="1" Grid.Column="1">
+                                                <TextBlock Text="{DynamicResource Lang_Versions_ForgeDesc}" FontSize="9" Opacity="0"/>
+                                            </controls:SkeletonBlock>
+                                        </Grid>
+                                    </Border>
+                                    <Border Grid.Row="1" Grid.Column="0" Height="54" Padding="8,6"
+                                            Background="{DynamicResource PieceBlueFaceBrush}"
+                                            BorderBrush="{DynamicResource PieceBlueFaceBorderBrush}" BorderThickness="2">
+                                        <Grid ColumnDefinitions="24,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="4">
+                                            <controls:SkeletonBlock Grid.RowSpan="2" Width="20" Height="20"
+                                                                    VerticalAlignment="Center"/>
+                                            <controls:SkeletonBlock Grid.Row="0" Grid.Column="1" VerticalAlignment="Bottom"
+                                                                   >
+                                                <TextBlock Text="NeoForge" FontSize="12" FontWeight="Bold" Opacity="0"/>
+                                            </controls:SkeletonBlock>
+                                            <controls:SkeletonBlock Grid.Row="1" Grid.Column="1">
+                                                <TextBlock Text="{DynamicResource Lang_Versions_NeoForgeDesc}" FontSize="9" Opacity="0"/>
+                                            </controls:SkeletonBlock>
+                                        </Grid>
+                                    </Border>
+                                    <Border Grid.Row="1" Grid.Column="1" Height="54" Padding="8,6"
+                                            Background="{DynamicResource PieceBlueFaceBrush}"
+                                            BorderBrush="{DynamicResource PieceBlueFaceBorderBrush}" BorderThickness="2">
+                                        <Grid ColumnDefinitions="24,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="4">
+                                            <controls:SkeletonBlock Grid.RowSpan="2" Width="20" Height="20"
+                                                                    VerticalAlignment="Center"/>
+                                            <controls:SkeletonBlock Grid.Row="0" Grid.Column="1" VerticalAlignment="Bottom"
+                                                                   >
+                                                <TextBlock Text="Quilt" FontSize="12" FontWeight="Bold" Opacity="0"/>
+                                            </controls:SkeletonBlock>
+                                            <controls:SkeletonBlock Grid.Row="1" Grid.Column="1">
+                                                <TextBlock Text="{DynamicResource Lang_Versions_QuiltDesc}" FontSize="9" Opacity="0"/>
+                                            </controls:SkeletonBlock>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <controls:SkeletonBlock>
+                                    <TextBlock Text="{DynamicResource Lang_Versions_LoaderVersion}" FontSize="12"
+                                               FontWeight="SemiBold" Opacity="0"/>
+                                </controls:SkeletonBlock>
+                                <controls:SkeletonBlock Height="44"/>
+                            </StackPanel>
+
+                            <Border IsVisible="{Binding IsCurrentLoaderInstalled}"
+                                    Background="{DynamicResource ThemeCardBackgroundBrush}"
+                                    BorderBrush="{DynamicResource PieceOrangeFaceBorderBrush}" BorderThickness="2"
+                                    Padding="12,8">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <controls:SkeletonBlock>
+                                        <TextBlock Text="✓" FontWeight="Bold" Opacity="0"/>
+                                    </controls:SkeletonBlock>
+                                    <controls:SkeletonBlock>
+                                        <TextBlock Text="{DynamicResource Lang_Versions_LoaderAlreadyInstalled}"
+                                                   FontSize="11" Opacity="0"/>
+                                    </controls:SkeletonBlock>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Height="54" Margin="0,8,0,0"
+                                    Background="{DynamicResource PieceOrangeFaceBrush}"
+                                    BorderBrush="{DynamicResource PieceOrangeFaceBorderBrush}"
+                                    BorderThickness="{DynamicResource PieceFaceBorderThickness}">
+                                <StackPanel Orientation="Horizontal" Spacing="8"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <controls:SkeletonBlock>
+                                        <TextBlock Text="{DynamicResource Lang_Versions_InstallBtn}" FontSize="14"
+                                                   FontWeight="Bold" Opacity="0"/>
+                                    </controls:SkeletonBlock>
+                                    <controls:SkeletonBlock>
+                                        <TextBlock Text="{Binding SelectedLoader}" FontSize="14"
+                                                   FontWeight="Bold" Opacity="0"/>
+                                    </controls:SkeletonBlock>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
 
         </Grid>
 
         <Border Grid.Row="3" IsVisible="{Binding IsManageVersionsView}"
                 Background="{DynamicResource ThemeCardBackgroundBrush}"
                 BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2" Padding="18">
-            <Grid RowDefinitions="Auto,*">
-                <StackPanel Grid.Row="0" Spacing="3" Margin="0,0,0,12">
-                    <TextBlock Text="{DynamicResource Lang_Versions_ManageTitle}" FontSize="18" FontWeight="Bold"
-                               Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
-                    <TextBlock Text="{DynamicResource Lang_Versions_ManageDescription}" FontSize="11"
-                               Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
-                </StackPanel>
+            <Grid RowDefinitions="Auto,*" RowSpacing="14">
+                <!-- Section header -->
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Width="44" Height="44" VerticalAlignment="Center"
+                            Background="{DynamicResource ThemeSidebarBackgroundBrush}"
+                            BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2">
+                        <controls:PieceIcon Kind="Versions" Width="18" Height="18"
+                                           Stroke="{DynamicResource PieceTextSecondaryBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Lang_Versions_ManageTitle}" FontSize="18" FontWeight="Bold"
+                                   Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
+                        <TextBlock Text="{DynamicResource Lang_Versions_ManageDescription}" FontSize="11"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                    </StackPanel>
+                </Grid>
 
                 <Grid Grid.Row="1" ColumnDefinitions="2*,16,3*">
+                    <!-- ─── Version list ─── -->
                     <Border Grid.Column="0" Background="{DynamicResource ThemeSidebarBackgroundBrush}"
-                            BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1" Padding="8">
+                            BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1">
                         <Grid RowDefinitions="Auto,*">
-                            <TextBlock Grid.Row="0" Text="{DynamicResource Lang_Versions_InstalledVersions}"
-                                       FontWeight="SemiBold" Margin="4,0,4,8"/>
+                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="12,10,12,4">
+                                <TextBlock Text="{DynamicResource Lang_Versions_InstalledVersions}" FontSize="11"
+                                           FontWeight="SemiBold" LetterSpacing="1" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                <Border Grid.Column="1" MinWidth="26" Padding="6,1"
+                                        Background="{DynamicResource ThemeCardBackgroundBrush}"
+                                        BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1">
+                                    <TextBlock Text="{Binding ManagedVersions.Count}" FontSize="11" FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource PieceOrangeFaceBorderBrush}"/>
+                                </Border>
+                            </Grid>
                             <ListBox Grid.Row="1" ItemsSource="{Binding ManagedVersions}"
                                      SelectedItem="{Binding SelectedManagedVersion}" Background="Transparent"
-                                     Padding="4,4,12,4">
+                                     Padding="6,2,10,6"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.Styles>
+                                    <Style Selector="ListBoxItem">
+                                        <Setter Property="Padding" Value="10,8"/>
+                                        <Setter Property="Margin" Value="0,0,0,4"/>
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="BorderBrush" Value="Transparent"/>
+                                        <Setter Property="BorderThickness" Value="2"/>
+                                        <Setter Property="Cursor" Value="Hand"/>
+                                    </Style>
+                                    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+                                        <Setter Property="Background" Value="{DynamicResource PieceBlueHoverFaceBrush}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource PieceBlueHoverBorderBrush}"/>
+                                    </Style>
+                                    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                                        <Setter Property="Background" Value="{DynamicResource PieceBlueHoverFaceBrush}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource PieceOrangeFaceBorderBrush}"/>
+                                    </Style>
+                                    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter">
+                                        <Setter Property="Background" Value="{DynamicResource PieceBlueHoverFaceBrush}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource PieceOrangeFaceBorderBrush}"/>
+                                    </Style>
+                                </ListBox.Styles>
                                 <ListBox.ItemTemplate>
                                     <DataTemplate DataType="models:VersionEntry">
-                                        <StackPanel Spacing="2" Margin="4,4">
-                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
-                                                       TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Name}" IsVisible="{Binding HasCustomDisplayName}"
-                                                       FontSize="10" Foreground="{DynamicResource PieceTextSecondaryBrush}"
-                                                       TextTrimming="CharacterEllipsis"/>
-                                        </StackPanel>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                            <Grid Grid.Column="0" Width="22" Height="22" VerticalAlignment="Center">
+                                                <controls:PieceIcon Kind="Versions" Width="18" Height="18"
+                                                                   IsVisible="{Binding !HasLoaderIcon}"
+                                                                   Stroke="{DynamicResource PieceTextSecondaryBrush}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <Image Width="22" Height="22" Stretch="Uniform"
+                                                       Source="{Binding LoaderIcon}"
+                                                       IsVisible="{Binding HasLoaderIcon}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13"
+                                                           Foreground="{DynamicResource PieceTextPrimaryBrush}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Name}" IsVisible="{Binding HasCustomDisplayName}"
+                                                           FontSize="10" Foreground="{DynamicResource PieceTextSecondaryBrush}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding DisplayType}" FontSize="10"
+                                                           Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                            </StackPanel>
+                                            <controls:PieceIcon Grid.Column="2" Kind="ChevronRight" Width="11" Height="11"
+                                                               Stroke="{DynamicResource PieceTextSecondaryBrush}"
+                                                               VerticalAlignment="Center"/>
+                                        </Grid>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
@@ -283,46 +530,116 @@
                     </Border>
 
                     <Grid Grid.Column="2">
-                        <TextBlock Text="{DynamicResource Lang_Versions_NoInstalledVersions}"
-                                   IsVisible="{Binding !HasManagedVersions}" HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
-                        <Grid IsVisible="{Binding HasSelectedManagedVersion}" RowDefinitions="Auto,*" RowSpacing="10">
+                        <StackPanel IsVisible="{Binding !HasManagedVersions}" Spacing="10"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <controls:PieceIcon Kind="Versions" Width="30" Height="30" Opacity="0.55"
+                                               Stroke="{DynamicResource PieceTextSecondaryBrush}"
+                                               HorizontalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource Lang_Versions_NoInstalledVersions}"
+                                       TextAlignment="Center" FontSize="12"
+                                       Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                            <Button Classes="piece primary" Height="40" Padding="14,0" Margin="0,6,0,0"
+                                    Command="{Binding ShowDownloadVersionsCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <controls:PieceIcon Kind="Download" Width="12" Height="12"
+                                                       Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                                       VerticalAlignment="Center" />
+                                    <TextBlock Text="{DynamicResource Lang_Versions_DownloadVersions}" FontSize="12"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <Grid IsVisible="{Binding HasSelectedManagedVersion}" RowDefinitions="Auto,*" RowSpacing="12">
+                            <!-- Selected version summary -->
                             <Border Grid.Row="0" Background="{DynamicResource ThemeSidebarBackgroundBrush}"
-                                    BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1" Padding="12">
-                                <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
-                                    <StackPanel Grid.Row="0" Spacing="3">
-                                        <TextBlock Text="{Binding SelectedManagedVersion.DisplayName}" FontSize="18"
-                                                   FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{DynamicResource Lang_Versions_InternalId}" FontSize="10"
-                                                   Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
-                                        <TextBlock Text="{Binding SelectedManagedVersion.Name}" FontSize="11"
-                                                   Foreground="{DynamicResource PieceTextSecondaryBrush}"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
+                                    BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1" Padding="14">
+                                <Grid RowDefinitions="Auto,Auto" RowSpacing="12">
+                                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                        <Border Width="46" Height="46" VerticalAlignment="Top"
+                                                Background="{DynamicResource ThemeCardBackgroundBrush}"
+                                                BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1">
+                                            <Grid>
+                                                <controls:PieceIcon Kind="Versions" Width="20" Height="20"
+                                                                   IsVisible="{Binding !SelectedManagedVersion.HasLoaderIcon}"
+                                                                   Stroke="{DynamicResource PieceTextSecondaryBrush}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <Image Width="26" Height="26" Stretch="Uniform"
+                                                       Source="{Binding SelectedManagedVersion.LoaderIcon}"
+                                                       IsVisible="{Binding SelectedManagedVersion.HasLoaderIcon}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding SelectedManagedVersion.DisplayName}" FontSize="20"
+                                                       FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <Border Padding="7,2"
+                                                        Background="{DynamicResource ThemeCardBackgroundBrush}"
+                                                        BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1">
+                                                    <TextBlock Text="{Binding SelectedManagedVersion.DisplayType}" FontSize="10"
+                                                               Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                                </Border>
+                                                <Border Padding="7,2"
+                                                        Background="{DynamicResource ThemeCardBackgroundBrush}"
+                                                        BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1">
+                                                    <TextBlock Text="{Binding SelectedManagedVersion.ReleaseTime, StringFormat='{}{0:dd/MM/yyyy}'}"
+                                                               FontSize="10"
+                                                               Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                                </Border>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock Text="{DynamicResource Lang_Versions_InternalId}" FontSize="10"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                                <TextBlock Text="{Binding SelectedManagedVersion.Name}" FontSize="10"
+                                                           FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
                                     <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8">
                                         <Button Grid.Column="0" Command="{Binding OpenManagedVersionFolderCommand}"
                                                 CommandParameter="{Binding SelectedManagedVersion}" Classes="piece"
-                                                Height="60" Padding="8,4"
-                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
-                                            <TextBlock Text="{DynamicResource Lang_Versions_OpenFolder}"
-                                                       TextWrapping="Wrap" TextAlignment="Center" FontSize="14"
-                                                       FontWeight="SemiBold"/>
+                                                Height="46" Padding="8,0"
+                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                ToolTip.Tip="{DynamicResource Lang_Versions_OpenFolder}">
+                                            <StackPanel Orientation="Horizontal" Spacing="8"
+                                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <controls:PieceIcon Kind="Folder" Width="15" Height="15"
+                                                                   Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                                                   VerticalAlignment="Center"/>
+                                                <TextBlock Text="{DynamicResource Lang_Versions_OpenFolder}" FontSize="12"
+                                                           FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                         </Button>
                                         <Button Grid.Column="1" Command="{Binding RequestRenameVersionCommand}"
                                                 CommandParameter="{Binding SelectedManagedVersion}" Classes="piece"
-                                                Height="60" Padding="8,4"
-                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
-                                            <TextBlock Text="{DynamicResource Lang_Versions_Rename}"
-                                                       TextWrapping="Wrap" TextAlignment="Center" FontSize="14"
-                                                       FontWeight="SemiBold"/>
+                                                Height="46" Padding="8,0"
+                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                ToolTip.Tip="{DynamicResource Lang_Versions_RenamePrompt}">
+                                            <StackPanel Orientation="Horizontal" Spacing="8"
+                                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <controls:PieceIcon Kind="Rename" Width="15" Height="15"
+                                                                   Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                                                   VerticalAlignment="Center"/>
+                                                <TextBlock Text="{DynamicResource Lang_Versions_Rename}" FontSize="12"
+                                                           FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                         </Button>
                                         <Button Grid.Column="2" Command="{Binding RequestDeleteVersionCommand}"
                                                 CommandParameter="{Binding SelectedManagedVersion}" Classes="piece"
-                                                Height="60" Padding="8,4"
-                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
-                                            <TextBlock Text="{DynamicResource Lang_Versions_Delete}"
-                                                       TextWrapping="Wrap" TextAlignment="Center" FontSize="14"
-                                                       FontWeight="SemiBold"/>
+                                                Height="46" Padding="8,0"
+                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                ToolTip.Tip="{DynamicResource Lang_Versions_DeletePrompt}">
+                                            <StackPanel Orientation="Horizontal" Spacing="8"
+                                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <controls:PieceIcon Kind="Trash" Width="15" Height="15"
+                                                                   Stroke="{DynamicResource PieceOrangeFaceBorderBrush}"
+                                                                   VerticalAlignment="Center"/>
+                                                <TextBlock Text="{DynamicResource Lang_Versions_Delete}" FontSize="12"
+                                                           FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                         </Button>
                                     </Grid>
                                 </Grid>
@@ -330,83 +647,101 @@
 
                             <Border Grid.Row="1" Background="{DynamicResource ThemeSidebarBackgroundBrush}"
                                     BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1" Padding="10">
-                                <Grid RowDefinitions="Auto,*">
-                                    <Grid Grid.Row="0" RowDefinitions="Auto,Auto" RowSpacing="6" Margin="0,0,0,8">
-                                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
-                                                <TextBlock Text="{DynamicResource Lang_Versions_BrowseFiles}"
-                                                           FontWeight="SemiBold" FontSize="13"/>
+                                <Grid RowDefinitions="Auto,Auto,*">
+                                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,6">
+                                        <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Text="{DynamicResource Lang_Versions_BrowseFiles}"
+                                                       FontWeight="SemiBold" FontSize="13"/>
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <controls:PieceIcon Kind="Folder" Width="11" Height="11"
+                                                                   Stroke="{DynamicResource PieceTextSecondaryBrush}"
+                                                                   VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding CurrentVersionBrowserDirectory}" FontSize="10"
                                                            Foreground="{DynamicResource PieceTextSecondaryBrush}"
                                                            TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
-                                            <Button Grid.Column="1" Content="↑" IsEnabled="{Binding CanNavigateVersionBrowserUp}"
-                                                    Command="{Binding NavigateVersionBrowserUpCommand}" Classes="piece"
-                                                    Width="42" Height="42" Padding="0"
-                                                    ToolTip.Tip="{DynamicResource Lang_Versions_ParentFolder}"/>
-                                        </Grid>
-                                        <TextBlock Grid.Row="1" Text="{DynamicResource Lang_Versions_OpenFileHint}"
-                                                   FontSize="10" TextWrapping="Wrap"
-                                                   Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" IsEnabled="{Binding CanNavigateVersionBrowserUp}"
+                                                Command="{Binding NavigateVersionBrowserUpCommand}" Classes="piece"
+                                                Width="44" Height="44" Padding="0"
+                                                ToolTip.Tip="{DynamicResource Lang_Versions_ParentFolder}">
+                                            <controls:PieceIcon Kind="ArrowUp" Width="15" Height="15"
+                                                               Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Button>
                                     </Grid>
-                                    <Grid Grid.Row="1">
+                                    <TextBlock Grid.Row="1" Text="{DynamicResource Lang_Versions_OpenFileHint}"
+                                               FontSize="10" TextWrapping="Wrap" Margin="0,0,0,8"
+                                               Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                    <Grid Grid.Row="2">
                                         <ListBox ItemsSource="{Binding CurrentVersionFiles}" Background="Transparent"
-                                                 Padding="4,4,12,4">
+                                                 Padding="4,4,12,4"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListBox.Styles>
+                                                <Style Selector="ListBoxItem">
+                                                    <Setter Property="Padding" Value="0"/>
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                </Style>
+                                                <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                </Style>
+                                                <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                </Style>
+                                            </ListBox.Styles>
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate DataType="models:VersionFileEntry">
                                                     <Button Classes="piece" HorizontalAlignment="Stretch"
-                                                            HorizontalContentAlignment="Stretch" Height="64"
+                                                            HorizontalContentAlignment="Stretch" Height="46"
                                                             Command="{Binding $parent[ListBox].((vm:VersionsPageViewModel)DataContext).OpenOrNavigateVersionFileCommand}"
-                                                            CommandParameter="{Binding}" Padding="10,5" Margin="2">
-                                                        <Grid ColumnDefinitions="20,*,Auto" ColumnSpacing="14">
-                                                            <Path Grid.Column="0" Width="10" Height="10" IsVisible="{Binding IsDirectory}"
-                                                                  Stroke="{DynamicResource PieceTextSecondaryBrush}" StrokeThickness="1"
-                                                                  Fill="Transparent"
-                                                                  Data="M2,5 L9,5 L11,7 L22,7 L22,19 L2,19 Z M2,8 L22,8"
-                                                                  VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                                            <Path Grid.Column="0" Width="10" Height="10" IsVisible="{Binding IsJarFile}"
-                                                                  Stroke="{DynamicResource PieceTextSecondaryBrush}" StrokeThickness="1"
-                                                                  Fill="Transparent"
-                                                                  Data="M4,5 L12,1 L20,5 L20,19 L12,23 L4,19 Z M4,5 L12,9 L20,5 M12,9 L12,23"
-                                                                  VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                                            <TextBlock Grid.Column="0" Text="{}" IsVisible="{Binding IsJsonFile}"
-                                                                       FontSize="8" FontWeight="Bold"
-                                                                       Foreground="{DynamicResource PieceTextSecondaryBrush}"
-                                                                       VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                                            <Path Grid.Column="0" Width="10" Height="10" IsVisible="{Binding IsOtherFile}"
-                                                                  Stroke="{DynamicResource PieceTextSecondaryBrush}" StrokeThickness="1"
-                                                                  Fill="Transparent"
-                                                                  Data="M5,2 L14,2 L20,8 L20,22 L5,22 Z M14,2 L14,8 L20,8 M8,13 L17,13 M8,17 L17,17"
-                                                                  VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
-                                                                           TextTrimming="CharacterEllipsis"/>
-                                                                <TextBlock Text="{DynamicResource Lang_Versions_FileTypeFolder}"
-                                                                           IsVisible="{Binding IsDirectory}" FontSize="10"
-                                                                           Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
-                                                                <TextBlock Text="{DynamicResource Lang_Versions_FileTypeJar}"
-                                                                           IsVisible="{Binding IsJarFile}" FontSize="10"
-                                                                           Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
-                                                                <TextBlock Text="{DynamicResource Lang_Versions_FileTypeJson}"
-                                                                           IsVisible="{Binding IsJsonFile}" FontSize="10"
-                                                                           Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
-                                                                <TextBlock Text="{DynamicResource Lang_Versions_FileTypeOther}"
-                                                                           IsVisible="{Binding IsOtherFile}" FontSize="10"
-                                                                           Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                                            CommandParameter="{Binding}" Padding="10,0" Margin="2,0,2,6">
+                                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                                            <controls:PieceIcon Grid.Column="0" Kind="Directory" Width="16" Height="16"
+                                                                               IsVisible="{Binding IsDirectory}"
+                                                                               Stroke="{DynamicResource PieceTextSecondaryBrush}"
+                                                                               VerticalAlignment="Center"/>
+                                                            <controls:PieceIcon Grid.Column="0" Kind="Jar" Width="16" Height="16"
+                                                                               IsVisible="{Binding IsJarFile}"
+                                                                               Stroke="{DynamicResource PieceTextSecondaryBrush}"
+                                                                               VerticalAlignment="Center"/>
+                                                            <controls:PieceIcon Grid.Column="0" Kind="Json" Width="16" Height="16"
+                                                                               IsVisible="{Binding IsJsonFile}"
+                                                                               Stroke="{DynamicResource PieceTextSecondaryBrush}"
+                                                                               VerticalAlignment="Center"/>
+                                                            <controls:PieceIcon Grid.Column="0" Kind="File" Width="16" Height="16"
+                                                                               IsVisible="{Binding IsOtherFile}"
+                                                                               Stroke="{DynamicResource PieceTextSecondaryBrush}"
+                                                                               VerticalAlignment="Center"/>
+                                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"
+                                                                       FontSize="12" VerticalAlignment="Center"
+                                                                       Foreground="{DynamicResource PieceTextPrimaryBrush}"
+                                                                       TextTrimming="CharacterEllipsis"/>
+                                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
+                                                                        VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding SizeText}" FontSize="10"
+                                                                           IsVisible="{Binding !IsDirectory}"
+                                                                           MinWidth="52" TextAlignment="Right"
+                                                                           Foreground="{DynamicResource PieceTextSecondaryBrush}"
+                                                                           VerticalAlignment="Center"/>
+                                                                <controls:PieceIcon Kind="ChevronRight" Width="11" Height="11"
+                                                                                   IsVisible="{Binding IsDirectory}"
+                                                                                   Stroke="{DynamicResource PieceTextSecondaryBrush}"
+                                                                                   VerticalAlignment="Center"/>
                                                             </StackPanel>
-                                                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontSize="10"
-                                                                       Foreground="{DynamicResource PieceTextSecondaryBrush}"
-                                                                       VerticalAlignment="Center" MinWidth="52"
-                                                                       TextAlignment="Right"/>
                                                         </Grid>
                                                     </Button>
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
                                         </ListBox>
-                                        <TextBlock Text="{DynamicResource Lang_Versions_EmptyFolder}"
-                                                   IsVisible="{Binding IsVersionFileListEmpty}"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                   Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                        <StackPanel IsVisible="{Binding IsVersionFileListEmpty}" Spacing="8"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <controls:PieceIcon Kind="Folder" Width="26" Height="26" Opacity="0.55"
+                                                               Stroke="{DynamicResource PieceTextSecondaryBrush}"
+                                                               HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource Lang_Versions_EmptyFolder}"
+                                                       TextAlignment="Center" FontSize="12"
+                                                       Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                        </StackPanel>
                                     </Grid>
                                 </Grid>
                             </Border>
@@ -417,11 +752,17 @@
         </Border>
 
         <Grid Grid.RowSpan="4" IsVisible="{Binding IsVersionNamePromptOpen}" Panel.ZIndex="10">
-            <Border Background="#99000000"/>
+            <Border Background="{DynamicResource PieceModalScrimBrush}"/>
             <Border Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource ThemeCardBorderBrush}"
                     BorderThickness="2" Padding="20" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel Spacing="12">
-                    <TextBlock Text="{DynamicResource Lang_Versions_VersionName}" FontSize="19" FontWeight="Bold"/>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <controls:PieceIcon Kind="Rename" Width="18" Height="18"
+                                           Stroke="{DynamicResource PieceOrangeFaceBorderBrush}"
+                                           VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource Lang_Versions_VersionName}" FontSize="19" FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
                     <TextBlock Text="{DynamicResource Lang_Versions_CopyPrompt}" IsVisible="{Binding IsDuplicatePrompt}"
                                TextWrapping="Wrap" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
                     <TextBlock Text="{DynamicResource Lang_Versions_RenamePrompt}" IsVisible="{Binding IsRenamePrompt}"
@@ -430,7 +771,7 @@
                              PlaceholderText="{DynamicResource Lang_Versions_VersionName}"/>
                     <TextBlock Text="{Binding VersionNameError}"
                                IsVisible="{Binding VersionNameError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                               Foreground="{DynamicResource PieceOrangeFaceBrush}" TextWrapping="Wrap"/>
+                               Classes="ErrorMessage"/>
                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                         <Button Content="{DynamicResource Lang_Versions_Cancel}" IsEnabled="{Binding !IsVersionOperationInProgress}"
                                 Command="{Binding CancelVersionNamePromptCommand}" Classes="piece"/>
@@ -447,11 +788,20 @@
         </Grid>
 
         <Grid Grid.RowSpan="4" IsVisible="{Binding IsDeleteVersionConfirmationOpen}" Panel.ZIndex="10">
-            <Border Background="#99000000"/>
+            <Border Background="{DynamicResource PieceModalScrimBrush}"/>
             <Border Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource ThemeCardBorderBrush}"
                     BorderThickness="2" Padding="20" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel Spacing="12">
-                    <TextBlock Text="{Binding PendingDeleteVersionName}" FontSize="19" FontWeight="Bold"/>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <controls:PieceIcon Kind="Trash" Width="18" Height="18"
+                                           Stroke="{DynamicResource PieceOrangeFaceBorderBrush}"
+                                           VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource Lang_Versions_ConfirmDelete}" FontSize="19" FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding PendingDeleteVersionName}" FontSize="13" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
                     <TextBlock Text="{DynamicResource Lang_Versions_DeletePrompt}" TextWrapping="Wrap"/>
                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                         <Button Content="{DynamicResource Lang_Versions_Cancel}"

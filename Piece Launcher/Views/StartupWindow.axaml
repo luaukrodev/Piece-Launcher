@@ -39,8 +39,8 @@
                 <Border Grid.Column="1" Background="Transparent"/>
 
                 <Button Grid.Column="2" Classes="win-btn close" Width="24" Height="24" ToolTip.Tip="{DynamicResource Lang_Global_Close}" Click="OnCloseClick" VerticalAlignment="Center">
-                    <Path Width="10" Height="10" Data="M1,1 L9,9 M9,1 L1,9" Stroke="{DynamicResource PieceTextPrimaryBrush}" StrokeThickness="1.5"
-                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <controls:PieceIcon Kind="Close" Width="10" Height="10" Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Button>
             </Grid>
 
@@ -134,6 +134,7 @@
                     <StackPanel Spacing="10"
                                 IsVisible="{Binding IsProfileSetupVisible}">
                         <TextBox Text="{Binding NewProfileName, Mode=TwoWay}"
+                                 MaxLength="16"
                                  PlaceholderText="{DynamicResource Lang_Startup_ProfileName}"
                                  HorizontalAlignment="Stretch"/>
                         <WrapPanel HorizontalAlignment="Center">

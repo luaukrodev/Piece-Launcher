@@ -50,15 +50,17 @@ The installed launcher checks GitHub for updates at startup and asks before down
 
 ## Building from source
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and Node.js.
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download), Node.js, and the stable [Rust toolchain](https://rustup.rs/) with the `wasm32-unknown-unknown` target (`rustup target add wasm32-unknown-unknown`).
 
-CurseForge requests go through the Cloudflare Worker in `backend/curseforge-worker`; the API key stays on the Worker and must never be added to the launcher. To run it locally, create `backend/curseforge-worker/.dev.vars` from `.dev.vars.example`, replace the placeholder with your CurseForge API key, then start the Worker:
+CurseForge requests go through the Rust Cloudflare Worker in `backend/curseforge-worker`; the API key stays on the Worker and must never be added to the launcher. To run it locally, create `backend/curseforge-worker/.dev.vars` from `.dev.vars.example`, replace the placeholder with your CurseForge API key, install the Node dependencies, then start the Worker:
 
 ```bash
 cd backend/curseforge-worker
-npm install --legacy-peer-deps
+npm install
 npm run dev
 ```
+
+`npm run build` checks the Rust Worker for the WebAssembly target. Wrangler runs the optimized `worker-build` release build automatically for deploys.
 
 In another terminal, point the launcher at the local Worker:
 

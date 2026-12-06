@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Piece_Launcher.ViewModels.Pages"
+             xmlns:controls="using:Piece_Launcher.Controls"
              x:Class="Piece_Launcher.Views.Pages.ProfilesPageView"
              x:DataType="vm:ProfilesPageViewModel">
 
@@ -8,16 +9,20 @@
         <StackPanel Margin="0" Spacing="0">
             <!-- Header -->
             <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,20">
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="{DynamicResource Lang_Profiles_Title}" FontSize="11" FontWeight="Bold"
-                               Foreground="{DynamicResource PieceTextSecondaryBrush}" LetterSpacing="3"/>
-                    <TextBlock Text="{DynamicResource Lang_Profiles_Subtitle}" FontSize="32" FontWeight="Black" Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
+                <StackPanel Grid.Column="0" Spacing="4">
+                    <TextBlock Text="{DynamicResource Lang_Profiles_Subtitle}" Classes="PageTitle"/>
                 </StackPanel>
-                <Button Grid.Column="1" Classes="piece primary" Padding="16,10"
+                <Button Grid.Column="1" Classes="piece" Classes.primary="{Binding !ShowAddProfileForm}" Padding="16,10"
                         VerticalAlignment="Center" Command="{Binding ToggleAddFormCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="+" FontSize="16" VerticalAlignment="Center"/>
-                        <TextBlock Text="{DynamicResource Lang_Profiles_NewProfile}" VerticalAlignment="Center"/>
+                        <controls:PieceIcon Kind="Plus" Width="16" Height="16" VerticalAlignment="Center"
+                                            IsVisible="{Binding !ShowAddProfileForm}"/>
+                        <controls:PieceIcon Kind="Close" Width="16" Height="16" VerticalAlignment="Center"
+                                            IsVisible="{Binding ShowAddProfileForm}"/>
+                        <TextBlock Text="{DynamicResource Lang_Profiles_NewProfile}" VerticalAlignment="Center"
+                                   IsVisible="{Binding !ShowAddProfileForm}"/>
+                        <TextBlock Text="{DynamicResource Lang_Profiles_CloseProfileCreation}" VerticalAlignment="Center"
+                                   IsVisible="{Binding ShowAddProfileForm}"/>
                     </StackPanel>
                 </Button>
             </Grid>
@@ -26,26 +31,50 @@
             <Border IsVisible="{Binding ShowAddProfileForm}"
                     Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2"
                     CornerRadius="0" Padding="20,16" Margin="0,0,0,16">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="{DynamicResource Lang_Profiles_NewProfile}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
+                <StackPanel Spacing="14">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{DynamicResource Lang_Profiles_NewProfile}" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
+                        <TextBlock Text="{DynamicResource Lang_Profiles_CreateDescription}" FontSize="11"
+                                   Foreground="{DynamicResource PieceTextSecondaryBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+
                     <Grid ColumnDefinitions="*,Auto,Auto">
-                        <TextBox Grid.Column="0"
-                                 Text="{Binding NewProfileName}"
-                                 PlaceholderText="{DynamicResource Lang_Profiles_ProfileNameWatermark}"
-                                 Margin="0,0,10,0"/>
-                        <Button Grid.Column="1" Content="{DynamicResource Lang_Profiles_AddOffline}"
-                                Classes="piece" Margin="0,0,8,0"
-                                Command="{Binding AddOfflineProfileCommand}"/>
-                        <Button Grid.Column="2" Content="{DynamicResource Lang_Profiles_SignInMs}"
-                                Classes="piece primary" Padding="14,10"
+                        <StackPanel Grid.Column="0" Spacing="6" Margin="0,0,12,0">
+                            <TextBlock Text="{DynamicResource Lang_ProfileManagement_Name}" FontSize="11"
+                                       Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                            <TextBox x:Name="ProfileNameBox"
+                                     Text="{Binding NewProfileName}"
+                                     MaxLength="16"
+                                     PlaceholderText="{DynamicResource Lang_Profiles_ProfileNameWatermark}"
+                                     ToolTip.Tip="{DynamicResource Lang_Profiles_ProfileNameWatermark}"
+                                     KeyDown="OnProfileNameKeyDown"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="piece primary" Padding="14,0" Margin="0,0,8,0"
+                                VerticalAlignment="Bottom"
+                                Command="{Binding AddOfflineProfileCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:PieceIcon Kind="Plus" Width="14" Height="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource Lang_Profiles_AddOffline}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" Classes="piece" Padding="14,0" VerticalAlignment="Bottom"
                                 Command="{Binding AddMicrosoftProfileCommand}"
-                                IsEnabled="{Binding !IsLoggingIn}"/>
+                                IsEnabled="{Binding !IsLoggingIn}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:PieceIcon Kind="Profile" Width="14" Height="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource Lang_Profiles_SignInMs}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                     </Grid>
-                    <TextBlock Text="{Binding StatusMessage}"
-                               FontSize="11" Foreground="{DynamicResource PieceTextSecondaryBrush}" TextWrapping="Wrap"
-                               IsVisible="{Binding HasStatusMessage}"/>
                 </StackPanel>
             </Border>
+
+            <!-- Status feedback (stays visible when the form closes) -->
+            <TextBlock Text="{Binding StatusMessage}"
+                       Classes="StatusMessage"
+                       Margin="0,0,0,12"
+                       IsVisible="{Binding HasStatusMessage}"/>
 
             <!-- Empty-state hint -->
             <Border IsVisible="{Binding HasNoProfiles}" Padding="0,32">
@@ -69,7 +98,7 @@
                         <Border Width="300" Height="148"
                                 CornerRadius="0" Background="{DynamicResource ThemeCardBackgroundBrush}"
                                 BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2"
-                                Margin="4,0,12,12" Padding="16,14">
+                                Margin="0,0,12,12" Padding="16,14">
                             <Grid RowDefinitions="*,Auto" ColumnDefinitions="64,*,44">
                                 <Image Grid.Row="0" Grid.Column="0" Width="56" Height="56"
                                        Source="{Binding HeadImage}" Stretch="Uniform"

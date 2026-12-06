@@ -1,0 +1,14 @@
+{
+	"name": "curseforge-worker",
+	"version": "1.0.0",
+	"private": true,
+	"scripts": {
+		"build": "cargo check --target wasm32-unknown-unknown",
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"start": "wrangler dev"
+	},
+	"devDependencies": {
+		"wrangler": "^4"
+	}
+}

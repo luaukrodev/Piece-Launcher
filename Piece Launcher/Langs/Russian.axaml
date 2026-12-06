@@ -22,6 +22,11 @@
     <sys:String x:Key="Lang_Global_Close">Закрыть</sys:String>
     <sys:String x:Key="Lang_Home_ReadyToPlay">ГОТОВО К ИГРЕ</sys:String>
     <sys:String x:Key="Lang_JavaEdition_Greeting">Пора играть,</sys:String>
+    <sys:String x:Key="Lang_Home_Welcome">Добро пожаловать!</sys:String>
+    <sys:String x:Key="Lang_Home_NoVersions">Версии ещё не установлены</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepProfile">Выберите профиль для игры</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepVersion">Выберите версию для игры</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepInstall">Установите версию для игры</sys:String>
     <sys:String x:Key="Lang_JavaEdition_SelectProfile">Выберите профиль</sys:String>
     <sys:String x:Key="Lang_JavaEdition_SelectVersion">Выберите версию</sys:String>
     <sys:String x:Key="Lang_Home_ChooseVersion">Выберите версию и начните игру.</sys:String>
@@ -30,12 +35,16 @@
     <sys:String x:Key="Lang_Profiles_Title">ПРОФИЛИ</sys:String>
     <sys:String x:Key="Lang_Profiles_Subtitle">Мои профили</sys:String>
     <sys:String x:Key="Lang_Profiles_NewProfile">Новый профиль</sys:String>
+    <sys:String x:Key="Lang_Profiles_CloseProfileCreation">Закрыть создание профиля</sys:String>
+    <sys:String x:Key="Lang_Profiles_CreateDescription">Назовите офлайн-профиль (1–16 символов) или войдите в Microsoft для игры онлайн и скинов.</sys:String>
     <sys:String x:Key="Lang_Profiles_ProfileNameWatermark">Имя профиля...</sys:String>
     <sys:String x:Key="Lang_Profiles_AddOffline">Добавить офлайн-профиль</sys:String>
     <sys:String x:Key="Lang_Profiles_NoProfiles">Профилей пока нет</sys:String>
     <sys:String x:Key="Lang_Profiles_ClickToAdd">Нажмите «Новый профиль», чтобы добавить его</sys:String>
     <sys:String x:Key="Lang_Profiles_Remove">Удалить</sys:String>
     <sys:String x:Key="Lang_Profiles_Manage">Управление профилем</sys:String>
+    <sys:String x:Key="Lang_Profiles_NameExists">Профиль с именем «{0}» уже существует.</sys:String>
+    <sys:String x:Key="Lang_Profiles_OfflineCreated">Профиль «{0}» создан.</sys:String>
     <sys:String x:Key="Lang_Versions_Title">Версии</sys:String>
     <sys:String x:Key="Lang_Versions_DownloadVersions">Скачать версии</sys:String>
     <sys:String x:Key="Lang_Versions_ManageVersions">Управление версиями</sys:String>
@@ -86,6 +95,9 @@
     <sys:String x:Key="Lang_Versions_TargetMinecraft">Версия Minecraft:</sys:String>
     <sys:String x:Key="Lang_Versions_SelectLoader">Выберите загрузчик модов</sys:String>
     <sys:String x:Key="Lang_Versions_LoaderVersion">Версия загрузчика</sys:String>
+    <sys:String x:Key="Lang_Versions_RefreshPage">Обновить страницу</sys:String>
+    <sys:String x:Key="Lang_Versions_LoadingLoaderVersions">Загрузка версий загрузчиков...</sys:String>
+    <sys:String x:Key="Lang_Versions_RefreshFailed">Не удалось обновить страницу: {0}</sys:String>
     <sys:String x:Key="Lang_Versions_SelectVersionWatermark">Выберите версию...</sys:String>
     <sys:String x:Key="Lang_Versions_Recommended">Рекомендуется</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_Title">Моды Minecraft</sys:String>
@@ -198,6 +210,12 @@
     <sys:String x:Key="Lang_Settings_DesertSandTheme">Песок пустыни</sys:String>
     <sys:String x:Key="Lang_Settings_MonochromeTheme">Монохромная</sys:String>
     <sys:String x:Key="Lang_Settings_LightTheme">Светлая</sys:String>
+    <sys:String x:Key="Lang_Settings_CyberPinkTheme">Киберрозовая</sys:String>
+    <sys:String x:Key="Lang_Settings_ArcticLightTheme">Арктическая светлая</sys:String>
+    <sys:String x:Key="Lang_Settings_AmberGoldTheme">Янтарное золото</sys:String>
+    <sys:String x:Key="Lang_Settings_MintDarkTheme">Мятная темная</sys:String>
+    <sys:String x:Key="Lang_Settings_GraphiteLightTheme">Светлый графит</sys:String>
+    <sys:String x:Key="Lang_Settings_BlackWhiteTheme">Черно-белая</sys:String>
     <sys:String x:Key="Lang_Status_SelectProfile">Сначала выберите профиль.</sys:String>
     <sys:String x:Key="Lang_Status_SelectVersion">Сначала выберите версию.</sys:String>
     <sys:String x:Key="Lang_Status_Starting">Запуск...</sys:String>
@@ -209,4 +227,29 @@
     <sys:String x:Key="Lang_Progress_Initializing">Подготовка</sys:String>
     <sys:String x:Key="Lang_Progress_Downloading">Загрузка</sys:String>
     <sys:String x:Key="Lang_Progress_Completed">Готово</sys:String>
+    <sys:String x:Key="Lang_MinecraftMods_Uncompatible">Uncompatible</sys:String>
+    <sys:String x:Key="Lang_ModDetail_UncompatibleVersion">Uncompatible version</sys:String>
+
+    <!-- Performance & Optimization -->
+    <sys:String x:Key="Lang_Settings_Performance">Производительность</sys:String>
+    <sys:String x:Key="Lang_Settings_AutoOptimization">Использовать авто-рекомендацию для вашего ПК</sys:String>
+    <sys:String x:Key="Lang_Settings_AutoOptimizationDescription">Анализирует ядра процессора и доступную RAM для автоматического баланса плавности и отклика системы.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptimizationLevel">Уровень оптимизации</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Automatic">Автоматический</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Light">Легкий</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Low">Низкий</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Medium">Средний</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_High">Высокий</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Maximum">Максимальный</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Light">Полные анимации и эффекты. Рекомендуется для мощных ПК.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Low">Ускоренные анимации и предварительное кэширование при автозагрузке.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Medium">Быстрые анимации и автокэш. Отлично для повседневного использования.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_High">Анимации полностью отключены, мгновенные переходы и очистка памяти.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Maximum">Максимальная скорость. Без анимаций, минимум CPU, максимальный отклик для слабых ПК.</sys:String>
+    <sys:String x:Key="Lang_Settings_RunHelperService">Предзагрузить сейчас</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceRunning">Предзагрузка манифестов версий и данных...</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceComplete">Предзагрузка успешно завершена ({0} элементов в кэше).</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceNone">Нет недавних записей предзагрузки. Запускается при включении ПК.</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceRunningProcess">● Работает в фоне</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceStopped">○ Неактивен</sys:String>
 </ResourceDictionary>

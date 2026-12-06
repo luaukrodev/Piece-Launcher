@@ -45,6 +45,75 @@ namespace Piece_Launcher.ViewModels.Pages
         [ObservableProperty] private bool _isImportingLauncherData;
         [ObservableProperty] private double _launcherImportProgress;
         [ObservableProperty] private string? _launcherImportStatus;
+        [ObservableProperty] private bool _isRunningHelperService;
+        [ObservableProperty] private string _helperServiceStatusText = string.Empty;
+        [ObservableProperty] private string _helperServiceProcessStatusText = string.Empty;
+
+        public int OptimizationSliderValue
+        {
+            get => Config.AutoOptimization
+                ? (int)LauncherOptimizationService.DetermineAutomaticLevel()
+                : (int)Config.OptimizationLevel;
+            set
+            {
+                if (Config.AutoOptimization)
+                    return;
+
+                var clamped = Math.Clamp(value, 0, 4);
+                if ((int)Config.OptimizationLevel != clamped)
+                {
+                    Config.OptimizationLevel = (OptimizationLevel)clamped;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(OptimizationLevelDisplayText));
+                    OnPropertyChanged(nameof(OptimizationLevelDescription));
+                    LauncherOptimizationService.Apply(Config);
+                }
+            }
+        }
+
+        public string OptimizationLevelDisplayText
+        {
+            get
+            {
+                var effective = LauncherOptimizationService.ResolveEffectiveLevel(Config);
+                var levelKey = effective switch
+                {
+                    OptimizationLevel.Light => "Lang_Settings_Opt_Light",
+                    OptimizationLevel.Low => "Lang_Settings_Opt_Low",
+                    OptimizationLevel.Medium => "Lang_Settings_Opt_Medium",
+                    OptimizationLevel.High => "Lang_Settings_Opt_High",
+                    OptimizationLevel.Maximum => "Lang_Settings_Opt_Maximum",
+                    _ => "Lang_Settings_Opt_Medium"
+                };
+                var levelName = GetLocalizedText(levelKey);
+
+                if (Config.AutoOptimization)
+                {
+                    var autoPrefix = GetLocalizedText("Lang_Settings_Opt_Automatic");
+                    return $"{autoPrefix} ({levelName})";
+                }
+
+                return levelName;
+            }
+        }
+
+        public string OptimizationLevelDescription
+        {
+            get
+            {
+                var effective = LauncherOptimizationService.ResolveEffectiveLevel(Config);
+                var descKey = effective switch
+                {
+                    OptimizationLevel.Light => "Lang_Settings_OptDesc_Light",
+                    OptimizationLevel.Low => "Lang_Settings_OptDesc_Low",
+                    OptimizationLevel.Medium => "Lang_Settings_OptDesc_Medium",
+                    OptimizationLevel.High => "Lang_Settings_OptDesc_High",
+                    OptimizationLevel.Maximum => "Lang_Settings_OptDesc_Maximum",
+                    _ => "Lang_Settings_OptDesc_Medium"
+                };
+                return GetLocalizedText(descKey);
+            }
+        }
         public ObservableCollection<LauncherImportSource> ImportSources { get; } = new();
         public ObservableCollection<LauncherImportSource> SelectedImportSources { get; } = new();
         public bool HasImportSources => ImportSources.Count > 0;
@@ -79,7 +148,7 @@ namespace Piece_Launcher.ViewModels.Pages
             : SystemRamGb;
         private int SystemRamGb => Math.Max(
             1,
-            (int)(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1024 / 1024 / 1024));
+            LauncherOptimizationService.GetTotalPhysicalMemoryGb());
         public string LauncherVersion { get; } =
             typeof(SettingsPageViewModel).Assembly
                 .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
@@ -120,7 +189,13 @@ namespace Piece_Launcher.ViewModels.Pages
             ("Sakura", "Lang_Settings_SakuraTheme"),
             ("DesertSand", "Lang_Settings_DesertSandTheme"),
             ("Monochrome", "Lang_Settings_MonochromeTheme"),
-            ("Light", "Lang_Settings_LightTheme")
+            ("Light", "Lang_Settings_LightTheme"),
+            ("CyberPink", "Lang_Settings_CyberPinkTheme"),
+            ("ArcticLight", "Lang_Settings_ArcticLightTheme"),
+            ("AmberGold", "Lang_Settings_AmberGoldTheme"),
+            ("MintDark", "Lang_Settings_MintDarkTheme"),
+            ("GraphiteLight", "Lang_Settings_GraphiteLightTheme"),
+            ("BlackWhite", "Lang_Settings_BlackWhiteTheme")
         };
         private static readonly (string Value, string ResourceKey)[] StartupPages =
         {
@@ -166,6 +241,7 @@ namespace Piece_Launcher.ViewModels.Pages
             SelectedImportSources.CollectionChanged += (_, _) =>
                 OnPropertyChanged(nameof(HasSelectedImportSources));
             RefreshStartupPages();
+            RefreshHelperServiceStatus();
 
             if (Config.CustomRamGb > MaxCustomRamGb)
                 Config.CustomRamGb = MaxCustomRamGb;
@@ -230,6 +306,15 @@ namespace Piece_Launcher.ViewModels.Pages
                 if (Config.CustomRamGb > MaxCustomRamGb)
                     Config.CustomRamGb = MaxCustomRamGb;
             }
+            else if (e.PropertyName == nameof(LauncherConfig.AutoOptimization) ||
+                     e.PropertyName == nameof(LauncherConfig.OptimizationLevel))
+            {
+                LauncherOptimizationService.Apply(Config);
+                OnPropertyChanged(nameof(OptimizationSliderValue));
+                OnPropertyChanged(nameof(OptimizationLevelDisplayText));
+                OnPropertyChanged(nameof(OptimizationLevelDescription));
+                RefreshHelperServiceStatus();
+            }
 
             // Auto-save whenever any observable setting changes
             Config.Save();
@@ -247,6 +332,9 @@ namespace Piece_Launcher.ViewModels.Pages
 
             OnPropertyChanged(nameof(SelectedStartupPage));
             OnPropertyChanged(nameof(SelectedTheme));
+            OnPropertyChanged(nameof(OptimizationLevelDisplayText));
+            OnPropertyChanged(nameof(OptimizationLevelDescription));
+            RefreshHelperServiceStatus();
         }
 
         private static void ApplyLaunchOnStartup(bool enabled)
@@ -606,8 +694,62 @@ namespace Piece_Launcher.ViewModels.Pages
             Config.ShowAlphas = newConfig.ShowAlphas;
             Config.ShowOldVersions = newConfig.ShowOldVersions;
             Config.DefaultLoader = newConfig.DefaultLoader;
+            Config.AutoOptimization = newConfig.AutoOptimization;
+            Config.OptimizationLevel = newConfig.OptimizationLevel;
+            LauncherOptimizationService.Apply(Config);
+            OnPropertyChanged(nameof(OptimizationSliderValue));
+            OnPropertyChanged(nameof(OptimizationLevelDisplayText));
+            OnPropertyChanged(nameof(OptimizationLevelDescription));
             // Theme will be applied automatically via PropertyChanged handler
             Config.Save();
+        }
+
+        [RelayCommand]
+        private async Task RunHelperServiceAsync()
+        {
+            if (IsRunningHelperService)
+                return;
+
+            try
+            {
+                IsRunningHelperService = true;
+                HelperServiceStatusText = GetLocalizedText("Lang_Settings_HelperServiceRunning");
+
+                LauncherOptimizationService.EnsureHelperServiceRunning();
+                LauncherOptimizationService.TriggerHelperServiceRefresh();
+
+                await PieceLauncherHelperService.WarmCacheAsync();
+                RefreshHelperServiceStatus();
+            }
+            catch (Exception ex)
+            {
+                HelperServiceStatusText = ex.Message;
+            }
+            finally
+            {
+                IsRunningHelperService = false;
+            }
+        }
+
+        private void RefreshHelperServiceStatus()
+        {
+            var isRunning = LauncherOptimizationService.IsHelperServiceRunning();
+            HelperServiceProcessStatusText = isRunning
+                ? GetLocalizedText("Lang_Settings_HelperServiceRunningProcess")
+                : GetLocalizedText("Lang_Settings_HelperServiceStopped");
+
+            var lastStatus = PieceLauncherHelperService.GetLastRunStatus();
+            if (lastStatus is not null && lastStatus.Success)
+            {
+                var timeStr = lastStatus.LastRunUtc.ToLocalTime().ToString("g");
+                HelperServiceStatusText = LocalizationHelper.Format(
+                    "Lang_Settings_HelperServiceComplete",
+                    lastStatus.CachedItems.Count) + $" ({timeStr})";
+            }
+            else
+            {
+                HelperServiceStatusText = GetLocalizedText("Lang_Settings_HelperServiceNone");
+            }
         }
     }
 }

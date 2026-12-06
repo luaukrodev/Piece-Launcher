@@ -3,6 +3,11 @@
     <!-- Accent Colors -->
     <Color x:Key="SystemAccentColor">#8B5E34</Color>
     <Color x:Key="SystemAccentColorDark1">#6E4727</Color>
+    <Color x:Key="SystemAccentColorDark2">#6F4B2A</Color>
+    <Color x:Key="SystemAccentColorDark3">#5A3D22</Color>
+    <Color x:Key="SystemAccentColorLight1">#9C7652</Color>
+    <Color x:Key="SystemAccentColorLight2">#AE8E71</Color>
+    <Color x:Key="SystemAccentColorLight3">#BFA68F</Color>
     <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource SystemAccentColor}" />
     <SolidColorBrush x:Key="AccentDarkBrush" Color="{DynamicResource SystemAccentColorDark1}" />
 

@@ -22,6 +22,11 @@
     <sys:String x:Key="Lang_Global_Close">閉じる</sys:String>
     <sys:String x:Key="Lang_Home_ReadyToPlay">プレイできます</sys:String>
     <sys:String x:Key="Lang_JavaEdition_Greeting">さあ、遊びましょう。</sys:String>
+    <sys:String x:Key="Lang_Home_Welcome">ようこそ！</sys:String>
+    <sys:String x:Key="Lang_Home_NoVersions">インストール済みのバージョンはありません</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepProfile">プロフィールを選択してプレイ</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepVersion">バージョンを選択してプレイ</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepInstall">バージョンをインストールしてプレイ</sys:String>
     <sys:String x:Key="Lang_JavaEdition_SelectProfile">プロフィールを選択</sys:String>
     <sys:String x:Key="Lang_JavaEdition_SelectVersion">バージョンを選択</sys:String>
     <sys:String x:Key="Lang_Home_ChooseVersion">バージョンを選んでゲームを始めましょう。</sys:String>
@@ -30,12 +35,16 @@
     <sys:String x:Key="Lang_Profiles_Title">プロフィール</sys:String>
     <sys:String x:Key="Lang_Profiles_Subtitle">マイプロフィール</sys:String>
     <sys:String x:Key="Lang_Profiles_NewProfile">新しいプロフィール</sys:String>
+    <sys:String x:Key="Lang_Profiles_CloseProfileCreation">プロフィール作成を閉じる</sys:String>
+    <sys:String x:Key="Lang_Profiles_CreateDescription">オフラインプロフィールの名前 (1〜16文字) を入力するか、Microsoft でサインインしてオンラインプレイとスキンを使用します。</sys:String>
     <sys:String x:Key="Lang_Profiles_ProfileNameWatermark">プロフィール名...</sys:String>
     <sys:String x:Key="Lang_Profiles_AddOffline">オフラインを追加</sys:String>
     <sys:String x:Key="Lang_Profiles_NoProfiles">プロフィールはありません</sys:String>
     <sys:String x:Key="Lang_Profiles_ClickToAdd">「新しいプロフィール」をクリックして追加します</sys:String>
     <sys:String x:Key="Lang_Profiles_Remove">削除</sys:String>
     <sys:String x:Key="Lang_Profiles_Manage">プロフィールを管理</sys:String>
+    <sys:String x:Key="Lang_Profiles_NameExists">「{0}」という名前のプロフィールはすでに存在します。</sys:String>
+    <sys:String x:Key="Lang_Profiles_OfflineCreated">プロフィール「{0}」を作成しました。</sys:String>
     <sys:String x:Key="Lang_Versions_Title">バージョン</sys:String>
     <sys:String x:Key="Lang_Versions_DownloadVersions">バージョンをダウンロード</sys:String>
     <sys:String x:Key="Lang_Versions_ManageVersions">バージョンを管理</sys:String>
@@ -86,6 +95,9 @@
     <sys:String x:Key="Lang_Versions_TargetMinecraft">対象の Minecraft バージョン:</sys:String>
     <sys:String x:Key="Lang_Versions_SelectLoader">Mod ローダーを選択</sys:String>
     <sys:String x:Key="Lang_Versions_LoaderVersion">ローダーバージョン</sys:String>
+    <sys:String x:Key="Lang_Versions_RefreshPage">ページを更新</sys:String>
+    <sys:String x:Key="Lang_Versions_LoadingLoaderVersions">ローダーのバージョンを読み込み中...</sys:String>
+    <sys:String x:Key="Lang_Versions_RefreshFailed">ページを更新できませんでした: {0}</sys:String>
     <sys:String x:Key="Lang_Versions_SelectVersionWatermark">バージョンを選択...</sys:String>
     <sys:String x:Key="Lang_Versions_Recommended">おすすめ</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_Title">Minecraft の Mod</sys:String>
@@ -198,6 +210,12 @@
     <sys:String x:Key="Lang_Settings_DesertSandTheme">デザートサンド</sys:String>
     <sys:String x:Key="Lang_Settings_MonochromeTheme">モノクロ</sys:String>
     <sys:String x:Key="Lang_Settings_LightTheme">ライト</sys:String>
+    <sys:String x:Key="Lang_Settings_CyberPinkTheme">サイバーピンク</sys:String>
+    <sys:String x:Key="Lang_Settings_ArcticLightTheme">アークティックライト</sys:String>
+    <sys:String x:Key="Lang_Settings_AmberGoldTheme">アンバーゴールド</sys:String>
+    <sys:String x:Key="Lang_Settings_MintDarkTheme">ミントダーク</sys:String>
+    <sys:String x:Key="Lang_Settings_GraphiteLightTheme">グラファイトライト</sys:String>
+    <sys:String x:Key="Lang_Settings_BlackWhiteTheme">ブラック＆ホワイト</sys:String>
     <sys:String x:Key="Lang_Status_SelectProfile">先にプロフィールを選択してください。</sys:String>
     <sys:String x:Key="Lang_Status_SelectVersion">先にバージョンを選択してください。</sys:String>
     <sys:String x:Key="Lang_Status_Starting">起動中...</sys:String>
@@ -209,4 +227,29 @@
     <sys:String x:Key="Lang_Progress_Initializing">準備中</sys:String>
     <sys:String x:Key="Lang_Progress_Downloading">ダウンロード中</sys:String>
     <sys:String x:Key="Lang_Progress_Completed">完了</sys:String>
+    <sys:String x:Key="Lang_MinecraftMods_Uncompatible">Uncompatible</sys:String>
+    <sys:String x:Key="Lang_ModDetail_UncompatibleVersion">Uncompatible version</sys:String>
+
+    <!-- Performance & Optimization -->
+    <sys:String x:Key="Lang_Settings_Performance">パフォーマンス</sys:String>
+    <sys:String x:Key="Lang_Settings_AutoOptimization">PCのスペックに基づく自動推奨を使用</sys:String>
+    <sys:String x:Key="Lang_Settings_AutoOptimizationDescription">CPUコアと利用可能なRAMを分析し、視覚的な滑らかさとシステムの応答性を自動的に調整します。</sys:String>
+    <sys:String x:Key="Lang_Settings_OptimizationLevel">最適化レベル</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Automatic">自動</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Light">軽量</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Low">低</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Medium">中</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_High">高</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Maximum">最大</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Light">完全なアニメーションと豊かな視覚効果。ハイスペックPCに最適です。</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Low">アニメーション時間を短縮し、起動時の事前読み込みを有効化します。バランス型。</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Medium">高速アニメーションと事前読み込み。日常的な使用に最適です。</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_High">アニメーションを完全無効化、瞬時の画面遷移と積極的なメモリクリーンアップ。</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Maximum">最速設定。全アニメーション無効、低CPU負荷、最高レベルの応答性。</sys:String>
+    <sys:String x:Key="Lang_Settings_RunHelperService">今すぐ事前読み込み</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceRunning">バージョンマニフェストとメタデータを事前読み込み中...</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceComplete">事前読み込みが完了しました ({0} 件キャッシュ)。</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceNone">最近の事前読み込み履歴はありません。PC起動時に自動実行されます。</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceRunningProcess">● バックグラウンドで実行中</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceStopped">○ 停止中</sys:String>
 </ResourceDictionary>

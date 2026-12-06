@@ -11,6 +11,11 @@
     <Color x:Key="AccentPillColor">#58A6FF</Color>
     <Color x:Key="SystemAccentColor">#58A6FF</Color>
     <Color x:Key="SystemAccentColorDark1">#3478E5</Color>
+    <Color x:Key="SystemAccentColorDark2">#4685CC</Color>
+    <Color x:Key="SystemAccentColorDark3">#396CA6</Color>
+    <Color x:Key="SystemAccentColorLight1">#71B3FF</Color>
+    <Color x:Key="SystemAccentColorLight2">#8AC1FF</Color>
+    <Color x:Key="SystemAccentColorLight3">#A3CEFF</Color>
 
     <!-- ═══ TEXT COLORS ═══ -->
     <SolidColorBrush x:Key="TextPrimary" Color="#ffffff" />

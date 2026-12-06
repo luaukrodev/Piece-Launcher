@@ -46,6 +46,7 @@ namespace Piece_Launcher.Models
 
         private static readonly string ConfigPath = Path.Combine(ConfigDir, "config.json");
         public static string DataDirectory => ConfigDir;
+        public static string CacheDirectory => Path.Combine(ConfigDir, "cache");
 
         public string ClientId { get; set; } = string.Empty;
         public bool UseCustomClientId { get; set; }
@@ -81,6 +82,12 @@ namespace Piece_Launcher.Models
         public bool DiscordRichPresence { get; set; } = true;
         public bool EnableAnimations { get; set; } = true;
         public bool ReducedMotion { get; set; } = false;
+
+        private bool _autoOptimization = true;
+        public bool AutoOptimization { get => _autoOptimization; set => SetProperty(ref _autoOptimization, value); }
+
+        private OptimizationLevel _optimizationLevel = OptimizationLevel.Medium;
+        public OptimizationLevel OptimizationLevel { get => _optimizationLevel; set => SetProperty(ref _optimizationLevel, value); }
 
         // Minecraft
         private string _defaultJava = Path.Combine(

@@ -7,6 +7,7 @@ using Piece_Launcher.Models;
 using Piece_Launcher.Services;
 using System;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -28,6 +29,8 @@ namespace Piece_Launcher.ViewModels.Pages
         private readonly ICommand _launchGameCommand;
         private readonly ISkinService _skinService;
         private readonly ILoadingService _loadingService;
+        private readonly ICommand _openVersionsPageCommand;
+        private readonly ICommand _openProfilesPageCommand;
         private readonly AutoDismissMessage _launchStatusAutoDismiss = new();
         private CancellationTokenSource? _skinLoadCancellation;
 
@@ -73,6 +76,19 @@ namespace Piece_Launcher.ViewModels.Pages
         public double SkinOpacity => IsSkinLoading ? 0 : 1;
         public bool HasSelectedProfile => SelectedProfile != null;
         public bool HasSelectedVersion => !string.IsNullOrWhiteSpace(SelectedVersion);
+        public bool HasInstalledVersions => InstalledVersions.Count > 0;
+        public bool HasNoProfiles => UserProfiles.Count == 0;
+
+        /// <summary>
+        /// The single action the player still has to take before PLAY works, or null when ready.
+        /// </summary>
+        public string? PlayHint =>
+            IsLoadingVersions ? null
+            : !HasSelectedProfile ? LocalizationHelper.Get("Lang_Home_NextStepProfile")
+            : !HasSelectedVersion ? LocalizationHelper.Get(
+                HasInstalledVersions ? "Lang_Home_NextStepVersion" : "Lang_Home_NextStepInstall")
+            : null;
+        public bool HasPlayHint => PlayHint is not null;
         public string SelectedVersionDisplayName => _config.GetVersionDisplayName(SelectedVersion);
         public bool CanPlay => HasSelectedProfile && HasSelectedVersion && !IsLoadingVersions
             && !IsLaunchingGame && !IsGameRunning;
@@ -104,6 +120,8 @@ namespace Piece_Launcher.ViewModels.Pages
             ICommand launchGameCommand,
             ISkinService skinService,
             ILoadingService loadingService,
+            ICommand openVersionsPageCommand,
+            ICommand openProfilesPageCommand,
             LauncherConfig config)
         {
             _selectedProfile = selectedProfile;
@@ -116,7 +134,11 @@ namespace Piece_Launcher.ViewModels.Pages
             _launchGameCommand = launchGameCommand;
             _skinService = skinService;
             _loadingService = loadingService;
+            _openVersionsPageCommand = openVersionsPageCommand;
+            _openProfilesPageCommand = openProfilesPageCommand;
             _profilesPage.PropertyChanged += OnProfilesPagePropertyChanged;
+            InstalledVersions.CollectionChanged += OnPlayRequirementsChanged;
+            UserProfiles.CollectionChanged += OnPlayRequirementsChanged;
             InitialSkinLoadTask = LoadSkinForProfileAsync(selectedProfile);
         }
 
@@ -125,6 +147,7 @@ namespace Piece_Launcher.ViewModels.Pages
             OnPropertyChanged(nameof(HasSelectedProfile));
             OnPropertyChanged(nameof(SelectedProfileType));
             OnPropertyChanged(nameof(CanPlay));
+            NotifyPlayHintChanged();
             _ = LoadSkinForProfileAsync(value);
         }
 
@@ -134,6 +157,7 @@ namespace Piece_Launcher.ViewModels.Pages
             OnPropertyChanged(nameof(SelectedVersionDisplayName));
             OnPropertyChanged(nameof(HasSelectedVersion));
             OnPropertyChanged(nameof(CanPlay));
+            NotifyPlayHintChanged();
         }
 
         partial void OnIsGenericThumbnailActiveChanged(bool value)
@@ -146,7 +170,23 @@ namespace Piece_Launcher.ViewModels.Pages
             => OnPropertyChanged(nameof(SkinOpacity));
 
         partial void OnIsLoadingVersionsChanged(bool value)
-            => OnPropertyChanged(nameof(CanPlay));
+        {
+            OnPropertyChanged(nameof(CanPlay));
+            NotifyPlayHintChanged();
+        }
+
+        private void OnPlayRequirementsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            OnPropertyChanged(nameof(HasInstalledVersions));
+            OnPropertyChanged(nameof(HasNoProfiles));
+            NotifyPlayHintChanged();
+        }
+
+        private void NotifyPlayHintChanged()
+        {
+            OnPropertyChanged(nameof(PlayHint));
+            OnPropertyChanged(nameof(HasPlayHint));
+        }
 
         partial void OnIsLaunchingGameChanged(bool value)
             => OnLaunchStateChanged();
@@ -161,6 +201,49 @@ namespace Piece_Launcher.ViewModels.Pages
                 value,
                 () => LaunchStatusMessage,
                 () => LaunchStatusMessage = null);
+        }
+
+        /// <summary>
+        /// Opens the profiles page from the profile popup, closing the popup first.
+        /// </summary>
+        [RelayCommand]
+        private void GoToProfilesPage()
+        {
+            IsProfilePopupOpen = false;
+            _openProfilesPageCommand.Execute(null);
+        }
+
+        /// <summary>
+        /// Opens the versions page from the version popup, closing the popup first.
+        /// </summary>
+        [RelayCommand]
+        private void GoToVersionsPage()
+        {
+            IsVersionPopupOpen = false;
+            _openVersionsPageCommand.Execute(null);
+        }
+
+        /// <summary>
+        /// Takes the player straight to whatever the play hint points at.
+        /// </summary>
+        [RelayCommand]
+        private void ResolvePlayHint()
+        {
+            if (!HasSelectedProfile)
+            {
+                IsVersionPopupOpen = false;
+                IsProfilePopupOpen = true;
+                return;
+            }
+
+            if (!HasSelectedVersion)
+            {
+                IsProfilePopupOpen = false;
+                if (HasInstalledVersions)
+                    IsVersionPopupOpen = true;
+                else
+                    _openVersionsPageCommand.Execute(null);
+            }
         }
 
         [RelayCommand]

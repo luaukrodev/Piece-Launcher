@@ -1,0 +1,95 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="SystemAccentColor">#2376B8</Color>
+    <Color x:Key="SystemAccentColorDark1">#185987</Color>
+    <Color x:Key="SystemAccentColorDark2">#144B73</Color>
+    <Color x:Key="SystemAccentColorDark3">#103B5B</Color>
+    <Color x:Key="SystemAccentColorLight1">#3492CF</Color>
+    <Color x:Key="SystemAccentColorLight2">#6BAEDC</Color>
+    <Color x:Key="SystemAccentColorLight3">#A5CDE9</Color>
+    <Color x:Key="AccentColor">#2376B8</Color>
+    <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource SystemAccentColor}" />
+    <SolidColorBrush x:Key="AccentDarkBrush" Color="{DynamicResource SystemAccentColorDark1}" />
+    <SolidColorBrush x:Key="WindowBackground" Color="#F3F8FC" />
+    <SolidColorBrush x:Key="PrimaryBackground" Color="#F3F8FC" />
+    <SolidColorBrush x:Key="SecondaryBackground" Color="#EAF3F8" />
+    <SolidColorBrush x:Key="SidebarBackground" Color="#EAF3F8" />
+    <SolidColorBrush x:Key="SidebarBorderBrush" Color="#C9DAE6" />
+    <SolidColorBrush x:Key="SidebarDividerBrush" Color="#C9DAE6" />
+    <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#C9DAE6" />
+    <SolidColorBrush x:Key="InnerCardBackground" Color="#F7FBFD" />
+    <SolidColorBrush x:Key="ElevatedBackground" Color="#DFEDF5" />
+    <SolidColorBrush x:Key="TextPrimary" Color="#123044" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#426176" />
+    <SolidColorBrush x:Key="TextMuted" Color="#647E90" />
+    <SolidColorBrush x:Key="TextError" Color="#B42318" />
+    <SolidColorBrush x:Key="SidebarHoverBg" Color="#1A2376B8" />
+    <SolidColorBrush x:Key="SidebarPressedBg" Color="#282376B8" />
+    <SolidColorBrush x:Key="SidebarActiveBg" Color="#1A2376B8" />
+    <SolidColorBrush x:Key="SidebarActiveText" Color="#2376B8" />
+    <Color x:Key="PlayBtnTop">#2376B8</Color>
+    <Color x:Key="PlayBtnBottom">#185987</Color>
+    <Color x:Key="PlayBtnHoverTop">#1E679B</Color>
+    <Color x:Key="PlayBtnHoverBottom">#185987</Color>
+    <x:Boolean x:Key="IsDarkTheme">False</x:Boolean>
+    <Color x:Key="PieceWindowBackground">#F3F8FC</Color>
+    <Color x:Key="PieceTopBarBackground">#EAF3F8</Color>
+    <Color x:Key="PieceSidebarBackground">#EAF3F8</Color>
+    <Color x:Key="PieceChromeBorder">#C9DAE6</Color>
+    <Color x:Key="PieceCardBackground">#FFFFFF</Color>
+    <Color x:Key="PieceCardBorder">#C9DAE6</Color>
+    <Color x:Key="PieceTextPrimary">#123044</Color>
+    <Color x:Key="PieceTextSecondary">#426176</Color>
+    <Color x:Key="PieceKeyboardFocus">#2376B8</Color>
+    <Color x:Key="PieceBlueFaceTop">#FFFFFF</Color>
+    <Color x:Key="PieceBlueFaceBottom">#F7FBFD</Color>
+    <Color x:Key="PieceBlueFaceBorder">#C9DAE6</Color>
+    <Color x:Key="PieceBlueBase">#EAF3F8</Color>
+    <Color x:Key="PieceBlueHoverTop">#DFEDF5</Color>
+    <Color x:Key="PieceBlueHoverBottom">#CFE2EE</Color>
+    <Color x:Key="PieceBlueHoverBorder">#ABC9DC</Color>
+    <Color x:Key="PieceOrangeFaceTop">#2376B8</Color>
+    <Color x:Key="PieceOrangeFaceBottom">#185987</Color>
+    <Color x:Key="PieceOrangeFaceBorder">#3492CF</Color>
+    <Color x:Key="PieceOrangeBase">#15456A</Color>
+    <Color x:Key="PieceOrangeHoverTop">#1E679B</Color>
+    <Color x:Key="PieceOrangeHoverBottom">#185987</Color>
+    <Color x:Key="PieceOrangeHoverBorder">#63ADD9</Color>
+    <SolidColorBrush x:Key="ThemeWindowBackgroundBrush" Color="#F3F8FC" />
+    <SolidColorBrush x:Key="ThemeTopBarBackgroundBrush" Color="#EAF3F8" />
+    <SolidColorBrush x:Key="ThemeSidebarBackgroundBrush" Color="#EAF3F8" />
+    <SolidColorBrush x:Key="ThemeChromeBorderBrush" Color="#C9DAE6" />
+    <SolidColorBrush x:Key="ThemeCardBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ThemeCardBorderBrush" Color="#C9DAE6" />
+    <SolidColorBrush x:Key="PieceWindowBackgroundBrush" Color="#F3F8FC" />
+    <SolidColorBrush x:Key="PieceTopBarBackgroundBrush" Color="#EAF3F8" />
+    <SolidColorBrush x:Key="PieceSidebarBackgroundBrush" Color="#EAF3F8" />
+    <SolidColorBrush x:Key="PieceChromeBorderBrush" Color="#C9DAE6" />
+    <SolidColorBrush x:Key="PieceCardBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PieceCardBorderBrush" Color="#C9DAE6" />
+    <SolidColorBrush x:Key="PieceTextPrimaryBrush" Color="#123044" />
+    <SolidColorBrush x:Key="PieceTextSecondaryBrush" Color="#426176" />
+    <SolidColorBrush x:Key="PieceKeyboardFocusBrush" Color="#2376B8" />
+    <SolidColorBrush x:Key="PieceLoadingOverlayBrush" Color="#E6F3F8FC" />
+    <SolidColorBrush x:Key="PieceBlueFaceBorderBrush" Color="#C9DAE6" />
+    <SolidColorBrush x:Key="PieceBlueHoverBorderBrush" Color="#ABC9DC" />
+    <SolidColorBrush x:Key="PieceOrangeFaceBorderBrush" Color="#3492CF" />
+    <SolidColorBrush x:Key="PieceOrangeHoverBorderBrush" Color="#63ADD9" />
+    <LinearGradientBrush x:Key="PieceBlueFaceBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFFF" Offset="0" /><GradientStop Color="#F7FBFD" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PieceOrangeFaceBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#2376B8" Offset="0" /><GradientStop Color="#185987" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PieceAccentTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PieceBlueBaseBrush" Color="#EAF3F8" />
+    <SolidColorBrush x:Key="PieceOrangeBaseBrush" Color="#15456A" />
+    <LinearGradientBrush x:Key="PieceBlueHoverFaceBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#DFEDF5" Offset="0" /><GradientStop Color="#CFE2EE" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PieceOrangeHoverFaceBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1E679B" Offset="0" /><GradientStop Color="#185987" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ThemeLoadingOverlayBrush" Color="#E6F3F8FC" />
+</ResourceDictionary>

@@ -31,6 +31,8 @@ namespace Piece_Launcher.ViewModels.Pages
         private VersionEntry? _pendingRenameVersion;
         private VersionEntry? _pendingDeleteVersion;
         private string? _versionBrowserRoot;
+        private int _loaderLoadGeneration;
+        private CancellationTokenSource? _loaderLoadCancellation;
 
         public event Action? VersionInstalled;
         public event Action<string>? VersionSelected;
@@ -64,6 +66,7 @@ namespace Piece_Launcher.ViewModels.Pages
         [ObservableProperty] private string _searchQuery = "";
 
         [ObservableProperty] private bool _isLoading;
+        [ObservableProperty] private bool _isRefreshingPage;
         [ObservableProperty] private string? _statusMessage;
         [ObservableProperty] private double _installProgressValue;
         [ObservableProperty] private string? _installProgressText;
@@ -118,6 +121,8 @@ namespace Piece_Launcher.ViewModels.Pages
         {
             base.OnActivated();
             await LoadVersionsAsync();
+            if (!IsManageVersionsView)
+                _ = LoadLoaderVersionsAsync();
         }
 
         partial void OnShowSnapshotsChanged(bool value)
@@ -171,7 +176,8 @@ namespace Piece_Launcher.ViewModels.Pages
 
         partial void OnSelectedMinecraftVersionChanged(string? value)
         {
-            _ = LoadLoaderVersionsAsync();
+            if (!IsLoading)
+                _ = LoadLoaderVersionsAsync();
         }
 
         partial void OnSelectedLoaderChanged(string value)
@@ -224,7 +230,11 @@ namespace Piece_Launcher.ViewModels.Pages
         }
 
         [RelayCommand]
-        private void ShowDownloadVersions() => IsManageVersionsView = false;
+        private void ShowDownloadVersions()
+        {
+            IsManageVersionsView = false;
+            _ = LoadLoaderVersionsAsync();
+        }
 
         [RelayCommand]
         private void ShowManageVersions() => IsManageVersionsView = true;
@@ -510,6 +520,31 @@ namespace Piece_Launcher.ViewModels.Pages
                 SelectedLoader = normalizedLoader;
         }
 
+        [RelayCommand]
+        private async Task RefreshPageAsync()
+        {
+            if (IsRefreshingPage)
+                return;
+
+            IsRefreshingPage = true;
+            try
+            {
+                Piece_Launcher.Services.Impl.PieceLauncherHelperService.InvalidateVersionCaches();
+                Piece_Launcher.Services.Impl.LauncherOptimizationService.TriggerHelperServiceRefresh();
+                await LoadVersionsAsync();
+                if (!IsManageVersionsView)
+                    _ = LoadLoaderVersionsAsync();
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = LocalizationHelper.Format("Lang_Versions_RefreshFailed", ex.Message);
+            }
+            finally
+            {
+                IsRefreshingPage = false;
+            }
+        }
+
         public async Task LoadVersionsAsync()
         {
             using var loading = _loadingService.Begin();
@@ -559,23 +594,46 @@ namespace Piece_Launcher.ViewModels.Pages
 
         public async Task LoadLoaderVersionsAsync()
         {
-            if (string.IsNullOrEmpty(SelectedMinecraftVersion)) return;
-
-            using var loading = _loadingService.Begin();
-            IsLoadingLoaderVersions = true;
-            AvailableLoaderVersions.Clear();
-            SelectedLoaderVersionEntry = null;
-            var service = GetServiceForLoader(SelectedLoader);
-            if (service == null)
+            if (string.IsNullOrEmpty(SelectedMinecraftVersion))
             {
+                Interlocked.Increment(ref _loaderLoadGeneration);
+                Interlocked.Exchange(ref _loaderLoadCancellation, null)?.Cancel();
+                AvailableLoaderVersions.Clear();
+                SelectedLoaderVersionEntry = null;
                 IsCurrentLoaderInstalled = false;
                 IsLoadingLoaderVersions = false;
                 return;
             }
 
+            var loadGeneration = Interlocked.Increment(ref _loaderLoadGeneration);
+            var minecraftVersion = SelectedMinecraftVersion;
+            var loaderName = SelectedLoader;
+            var cancellation = new CancellationTokenSource();
+            var previousCancellation = Interlocked.Exchange(ref _loaderLoadCancellation, cancellation);
+            previousCancellation?.Cancel();
+            IsLoadingLoaderVersions = true;
+            AvailableLoaderVersions.Clear();
+            SelectedLoaderVersionEntry = null;
+            var service = GetServiceForLoader(loaderName);
+            if (service == null)
+            {
+                IsCurrentLoaderInstalled = false;
+                if (loadGeneration == Volatile.Read(ref _loaderLoadGeneration))
+                {
+                    IsLoadingLoaderVersions = false;
+                    Interlocked.CompareExchange(ref _loaderLoadCancellation, null, cancellation);
+                }
+
+                cancellation.Dispose();
+                return;
+            }
+
             try
             {
-                var versions = await service.GetAvailableVersionsAsync(SelectedMinecraftVersion);
+                var versions = await service.GetAvailableVersionsAsync(minecraftVersion, cancellation.Token);
+                if (loadGeneration != Volatile.Read(ref _loaderLoadGeneration))
+                    return;
+
                 foreach (var v in versions)
                 {
                     AvailableLoaderVersions.Add(v);
@@ -584,15 +642,22 @@ namespace Piece_Launcher.ViewModels.Pages
                 SelectedLoaderVersionEntry = AvailableLoaderVersions.FirstOrDefault(v => v.IsRecommended)
                     ?? AvailableLoaderVersions.FirstOrDefault();
 
-                IsCurrentLoaderInstalled = await service.IsInstalledAsync(SelectedMinecraftVersion);
+                IsCurrentLoaderInstalled = await service.IsInstalledAsync(minecraftVersion, cancellation.Token);
             }
             catch (Exception ex)
             {
-                StatusMessage = LocalizationHelper.Format("Lang_Versions_LoadLoaderVersionsFailed", SelectedLoader, ex.Message);
+                if (loadGeneration == Volatile.Read(ref _loaderLoadGeneration))
+                    StatusMessage = LocalizationHelper.Format("Lang_Versions_LoadLoaderVersionsFailed", loaderName, ex.Message);
             }
             finally
             {
-                IsLoadingLoaderVersions = false;
+                if (loadGeneration == Volatile.Read(ref _loaderLoadGeneration))
+                {
+                    IsLoadingLoaderVersions = false;
+                    Interlocked.CompareExchange(ref _loaderLoadCancellation, null, cancellation);
+                }
+
+                cancellation.Dispose();
             }
         }
 

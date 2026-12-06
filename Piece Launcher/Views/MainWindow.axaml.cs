@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Piece_Launcher.ViewModels;
+using Piece_Launcher.Services.Impl;
 
 namespace Piece_Launcher.Views
 {
@@ -10,6 +11,8 @@ namespace Piece_Launcher.Views
         public MainWindow()
         {
             InitializeComponent();
+            LauncherOptimizationService.ApplyAnimationState(
+                LauncherOptimizationService.CurrentEffectiveLevel);
             Opened += OnOpened;
             Closed += OnClosed;
         }
@@ -23,7 +26,10 @@ namespace Piece_Launcher.Views
         private void OnClosed(object? sender, System.EventArgs e)
         {
             if (DataContext is MainWindowViewModel viewModel)
+            {
                 viewModel.MinimizeLauncherRequested -= OnMinimizeLauncherRequested;
+                viewModel.Dispose();
+            }
         }
 
         private void OnMinimizeLauncherRequested()

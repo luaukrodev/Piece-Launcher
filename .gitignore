@@ -103,6 +103,10 @@ updater.py
 updater.exe
 commands.txt
 backend
+!backend/
+backend/*
+!backend/curseforge-worker/
+!backend/curseforge-worker/**
 # Chutzpah Test files
 _Chutzpah*
 

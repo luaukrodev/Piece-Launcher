@@ -40,6 +40,8 @@
     <SolidColorBrush x:Key="PieceTextSecondaryBrush" Color="{StaticResource PieceTextSecondary}" />
     <SolidColorBrush x:Key="PieceAccentTextBrush" Color="{DynamicResource PieceTextPrimary}" />
     <SolidColorBrush x:Key="PieceLoadingOverlayBrush" Color="#E6090A1F" />
+    <Color x:Key="PieceModalScrim">#99000000</Color>
+    <SolidColorBrush x:Key="PieceModalScrimBrush" Color="{StaticResource PieceModalScrim}" />
 
     <SolidColorBrush x:Key="PieceKeyboardFocusBrush" Color="{StaticResource PieceKeyboardFocus}" />
     <SolidColorBrush x:Key="PieceBlueFaceBorderBrush" Color="{StaticResource PieceBlueFaceBorder}" />
@@ -87,8 +89,8 @@
     <x:Double x:Key="PieceTopBarHeight">44</x:Double>
     <x:Double x:Key="PieceSidebarWidth">260</x:Double>
     <x:Double x:Key="PieceMainPadding">32</x:Double>
-    <x:Double x:Key="PieceWindowControlSize">30</x:Double>
-    <x:Double x:Key="PieceWindowControlIconSize">14</x:Double>
+    <x:Double x:Key="PieceWindowControlSize">32</x:Double>
+    <x:Double x:Key="PieceWindowControlIconSize">16</x:Double>
     <x:Double x:Key="PieceSidebarBrandSize">56</x:Double>
     <x:Double x:Key="PieceSidebarBrandLeftPadding">8</x:Double>
     <x:Double x:Key="PieceNavSidePadding">12</x:Double>

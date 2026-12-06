@@ -23,21 +23,29 @@ namespace Piece_Launcher.Services.Impl
 
         public async Task<IReadOnlyList<LoaderVersionEntry>> GetAvailableVersionsAsync(string minecraftVersion, CancellationToken ct = default)
         {
-            try
+            var versions = await PieceLauncherHelperService.GetCachedLoaderVersionsAsync(
+                LoaderName,
+                minecraftVersion,
+                () => FetchAvailableVersionsAsync(minecraftVersion, ct),
+                ct);
+            return versions.Select(version => version with
             {
-                var installer = new ForgeInstaller(_launcher);
-                var versions = await installer.GetForgeVersions(minecraftVersion);
-                return versions.Select(v => new LoaderVersionEntry(
-                    v.ForgeVersionName ?? "",
-                    minecraftVersion,
-                    v.IsRecommendedVersion,
-                    IsForgeInstalled(minecraftVersion, v.ForgeVersionName ?? "")
-                )).ToList();
-            }
-            catch
-            {
-                return Array.Empty<LoaderVersionEntry>();
-            }
+                IsInstalled = IsForgeInstalled(minecraftVersion, version.Version)
+            }).ToArray();
+        }
+
+        private async Task<IReadOnlyList<LoaderVersionEntry>> FetchAvailableVersionsAsync(string minecraftVersion, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            var installer = new ForgeInstaller(_launcher);
+            var versions = await installer.GetForgeVersions(minecraftVersion);
+            ct.ThrowIfCancellationRequested();
+            return versions.Select(v => new LoaderVersionEntry(
+                v.ForgeVersionName ?? "",
+                minecraftVersion,
+                v.IsRecommendedVersion,
+                IsForgeInstalled(minecraftVersion, v.ForgeVersionName ?? "")
+            )).ToList();
         }
 
         public async Task<string> InstallAsync(string minecraftVersion, string loaderVersion, IProgress<InstallProgress>? progress = null, CancellationToken ct = default)

@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Piece_Launcher.Controls">
     <Style Selector="Border">
         <Setter Property="CornerRadius" Value="0" />
     </Style>
@@ -119,7 +120,7 @@
                             <Border.Transitions>
                                 <Transitions>
                                     <DoubleTransition Property="Opacity"
-                                                      Duration="{StaticResource PieceMotionBase}"
+                                                      Duration="{DynamicResource PieceMotionBase}"
                                                       Easing="{StaticResource PieceEaseInOut}" />
                                 </Transitions>
                             </Border.Transitions>
@@ -141,7 +142,7 @@
                             <Border.Transitions>
                                 <Transitions>
                                     <DoubleTransition Property="Opacity"
-                                                      Duration="{StaticResource PieceMotionFast}"
+                                                      Duration="{DynamicResource PieceMotionFast}"
                                                       Easing="{StaticResource PieceEaseInOut}" />
                                 </Transitions>
                             </Border.Transitions>
@@ -156,7 +157,7 @@
                             <Border.Transitions>
                                 <Transitions>
                                     <DoubleTransition Property="Opacity"
-                                                      Duration="{StaticResource PieceMotionBase}"
+                                                      Duration="{DynamicResource PieceMotionBase}"
                                                       Easing="{StaticResource PieceEaseInOut}" />
                                 </Transitions>
                             </Border.Transitions>
@@ -169,7 +170,7 @@
                             <Border.Transitions>
                                 <Transitions>
                                     <DoubleTransition Property="Opacity"
-                                                      Duration="{StaticResource PieceMotionFast}"
+                                                      Duration="{DynamicResource PieceMotionFast}"
                                                       Easing="{StaticResource PieceEaseInOut}" />
                                 </Transitions>
                             </Border.Transitions>
@@ -216,6 +217,23 @@
         <Setter Property="Opacity" Value="1" />
     </Style>
 
+    <!-- Icons match their button label: white by default, muted in the sidebar, accent when selected -->
+    <Style Selector="Button.piece controls|PieceIcon">
+        <Setter Property="Stroke" Value="{DynamicResource PieceTextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.piece.nav controls|PieceIcon">
+        <Setter Property="Stroke" Value="{DynamicResource PieceTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.piece.SettingsNavItem controls|PieceIcon">
+        <Setter Property="Stroke" Value="{DynamicResource PieceTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.piece.active controls|PieceIcon">
+        <Setter Property="Stroke" Value="{DynamicResource PieceAccentTextBrush}" />
+    </Style>
+    <Style Selector="Button.piece.primary controls|PieceIcon">
+        <Setter Property="Stroke" Value="{DynamicResource PieceAccentTextBrush}" />
+    </Style>
+
     <!-- Primary State (Orange - Play, Dialog Actions) -->
     <Style Selector="Button.piece.primary /template/ Border#PART_OrangeBase">
         <Setter Property="Opacity" Value="1" />
@@ -241,7 +259,7 @@
         <Setter Property="Transitions">
             <Transitions>
                 <TransformOperationsTransition Property="RenderTransform"
-                                               Duration="{StaticResource PieceMotionFast}"
+                                               Duration="{DynamicResource PieceMotionFast}"
                                                Easing="{StaticResource PieceEaseOut}" />
             </Transitions>
         </Setter>
@@ -251,7 +269,7 @@
         <Setter Property="Transitions">
             <Transitions>
                 <TransformOperationsTransition Property="RenderTransform"
-                                               Duration="{StaticResource PieceMotionPress}"
+                                               Duration="{DynamicResource PieceMotionPress}"
                                                Easing="{StaticResource PieceEaseInOut}" />
             </Transitions>
         </Setter>
@@ -335,5 +353,12 @@
     </Style>
     <Style Selector="Button.win-btn.close:pointerover /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource PieceOrangeHoverFaceBrush}" />
+    </Style>
+    <Style Selector="Button.win-btn:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource PieceTextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.win-btn:pressed">
+        <Setter Property="Opacity" Value="0.72" />
+        <Setter Property="RenderTransform" Value="scale(0.96)" />
     </Style>
 </Styles>

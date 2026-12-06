@@ -55,6 +55,7 @@ namespace Piece_Launcher.Views.Pages
                 || AppearanceSection is null
                 || GameSection is null
                 || MemorySection is null
+                || PerformanceSection is null
                 || VersionsSection is null
                 || ImporterSection is null
                 || UpdatesSection is null
@@ -67,6 +68,7 @@ namespace Piece_Launcher.Views.Pages
                 ("Appearance", AppearanceSection),
                 ("Game", GameSection),
                 ("Memory", MemorySection),
+                ("Performance", PerformanceSection),
                 ("Versions", VersionsSection),
                 ("Importer", ImporterSection),
                 ("Updates", UpdatesSection),
@@ -94,6 +96,7 @@ namespace Piece_Launcher.Views.Pages
             "Appearance" => AppearanceSection,
             "Game" => GameSection,
             "Memory" => MemorySection,
+            "Performance" => PerformanceSection,
             "Versions" => VersionsSection,
             "Importer" => ImporterSection,
             "Updates" => UpdatesSection,
@@ -107,6 +110,7 @@ namespace Piece_Launcher.Views.Pages
                 || AppearanceNavItem is null
                 || GameNavItem is null
                 || MemoryNavItem is null
+                || PerformanceNavItem is null
                 || VersionsNavItem is null
                 || ImporterNavItem is null
                 || UpdatesNavItem is null
@@ -117,6 +121,7 @@ namespace Piece_Launcher.Views.Pages
             AppearanceNavItem.Classes.Set("active", name == "Appearance");
             GameNavItem.Classes.Set("active", name == "Game");
             MemoryNavItem.Classes.Set("active", name == "Memory");
+            PerformanceNavItem.Classes.Set("active", name == "Performance");
             VersionsNavItem.Classes.Set("active", name == "Versions");
             ImporterNavItem.Classes.Set("active", name == "Importer");
             UpdatesNavItem.Classes.Set("active", name == "Updates");
@@ -138,6 +143,8 @@ namespace Piece_Launcher.Views.Pages
                 ?? throw new InvalidOperationException("The Game settings section was not found.");
             MemorySection = this.FindControl<Border>(nameof(MemorySection))
                 ?? throw new InvalidOperationException("The Memory settings section was not found.");
+            PerformanceSection = this.FindControl<Border>(nameof(PerformanceSection))
+                ?? throw new InvalidOperationException("The Performance settings section was not found.");
             VersionsSection = this.FindControl<Border>(nameof(VersionsSection))
                 ?? throw new InvalidOperationException("The Versions settings section was not found.");
             ImporterSection = this.FindControl<Border>(nameof(ImporterSection))
@@ -154,6 +161,8 @@ namespace Piece_Launcher.Views.Pages
                 ?? throw new InvalidOperationException("The Game navigation button was not found.");
             MemoryNavItem = this.FindControl<Button>(nameof(MemoryNavItem))
                 ?? throw new InvalidOperationException("The Memory navigation button was not found.");
+            PerformanceNavItem = this.FindControl<Button>(nameof(PerformanceNavItem))
+                ?? throw new InvalidOperationException("The Performance navigation button was not found.");
             VersionsNavItem = this.FindControl<Button>(nameof(VersionsNavItem))
                 ?? throw new InvalidOperationException("The Versions navigation button was not found.");
             ImporterNavItem = this.FindControl<Button>(nameof(ImporterNavItem))

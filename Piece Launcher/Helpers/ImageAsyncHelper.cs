@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 
 namespace Piece_Launcher.Helpers
 {
@@ -60,6 +61,24 @@ namespace Piece_Launcher.Helpers
         {
             try
             {
+                if (url.StartsWith("avares://", StringComparison.OrdinalIgnoreCase))
+                {
+                    var uri = new Uri(url);
+                    if (!AssetLoader.Exists(uri))
+                    {
+                        var alternate = url.Contains("%20") ? url.Replace("%20", " ") : url.Replace(" ", "%20");
+                        uri = new Uri(alternate);
+                    }
+
+                    if (AssetLoader.Exists(uri))
+                    {
+                        using var stream = AssetLoader.Open(uri);
+                        return new Bitmap(stream);
+                    }
+
+                    return null;
+                }
+
                 using var response = await _httpClient.GetAsync(url);
                 response.EnsureSuccessStatusCode();
                 await using var responseStream = await response.Content.ReadAsStreamAsync();

@@ -26,32 +26,38 @@ namespace Piece_Launcher.Services.Impl
 
         public async Task<IReadOnlyList<LoaderVersionEntry>> GetAvailableVersionsAsync(string minecraftVersion, CancellationToken ct = default)
         {
-            try
+            var versions = await PieceLauncherHelperService.GetCachedLoaderVersionsAsync(
+                LoaderName,
+                minecraftVersion,
+                () => FetchAvailableVersionsAsync(minecraftVersion, ct),
+                ct);
+            return versions.Select(version => version with
             {
-                var url = $"https://meta.fabricmc.net/v2/versions/loader/{minecraftVersion}";
-                var response = await _httpClient.GetStringAsync(url, ct);
+                IsInstalled = IsFabricInstalled(minecraftVersion, version.Version)
+            }).ToArray();
+        }
 
-                using var doc = JsonDocument.Parse(response);
-                var list = new List<LoaderVersionEntry>();
+        private async Task<IReadOnlyList<LoaderVersionEntry>> FetchAvailableVersionsAsync(string minecraftVersion, CancellationToken ct)
+        {
+            var url = $"https://meta.fabricmc.net/v2/versions/loader/{minecraftVersion}";
+            var response = await _httpClient.GetStringAsync(url, ct);
 
-                foreach (var element in doc.RootElement.EnumerateArray())
+            using var doc = JsonDocument.Parse(response);
+            var list = new List<LoaderVersionEntry>();
+
+            foreach (var element in doc.RootElement.EnumerateArray())
+            {
+                if (element.TryGetProperty("loader", out var loader))
                 {
-                    if (element.TryGetProperty("loader", out var loader))
-                    {
-                        var version = loader.GetProperty("version").GetString() ?? "";
-                        var stable = loader.TryGetProperty("stable", out var s) && s.GetBoolean();
-                        bool isInstalled = IsFabricInstalled(minecraftVersion, version);
+                    var version = loader.GetProperty("version").GetString() ?? "";
+                    var stable = loader.TryGetProperty("stable", out var s) && s.GetBoolean();
+                    bool isInstalled = IsFabricInstalled(minecraftVersion, version);
 
-                        list.Add(new LoaderVersionEntry(version, minecraftVersion, stable, isInstalled));
-                    }
+                    list.Add(new LoaderVersionEntry(version, minecraftVersion, stable, isInstalled));
                 }
+            }
 
-                return list;
-            }
-            catch
-            {
-                return Array.Empty<LoaderVersionEntry>();
-            }
+            return list;
         }
 
         public async Task<string> InstallAsync(string minecraftVersion, string loaderVersion, IProgress<InstallProgress>? progress = null, CancellationToken ct = default)

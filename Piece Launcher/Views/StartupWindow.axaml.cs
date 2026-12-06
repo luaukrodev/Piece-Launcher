@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Piece_Launcher.ViewModels;
+using Piece_Launcher.Services.Impl;
 using System;
 using System.Threading.Tasks;
 
@@ -11,6 +12,8 @@ namespace Piece_Launcher.Views
         public StartupWindow()
         {
             InitializeComponent();
+            LauncherOptimizationService.ApplyAnimationState(
+                LauncherOptimizationService.CurrentEffectiveLevel);
             Opened += OnOpened;
             Closing += OnClosing;
         }

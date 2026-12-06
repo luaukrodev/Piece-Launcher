@@ -14,6 +14,10 @@ namespace Piece_Launcher.Services.Impl
 {
     public class CmlLibVersionService : IVersionService
     {
+        private sealed record CachedVersionMetadata(string Name, string Type, DateTimeOffset ReleaseTime);
+
+        private const string VersionCacheFileName = "minecraft_versions.json";
+        private static readonly TimeSpan VersionCacheLifetime = TimeSpan.FromMinutes(10);
         private readonly MinecraftLauncher _launcher;
 
         public CmlLibVersionService(MinecraftLauncher launcher)
@@ -23,13 +27,45 @@ namespace Piece_Launcher.Services.Impl
 
         public async Task<IReadOnlyList<VersionEntry>> GetAllVersionsAsync(CancellationToken ct = default)
         {
+            var hasCachedMetadata = PieceLauncherHelperService.TryGetCachedData<IReadOnlyList<CachedVersionMetadata>>(
+                VersionCacheFileName,
+                out var cachedMetadata);
+            IReadOnlyList<CachedVersionMetadata> versionMetadata;
+            if (PieceLauncherHelperService.TryGetCachedData<IReadOnlyList<CachedVersionMetadata>>(
+                    VersionCacheFileName,
+                    out var freshMetadata,
+                    VersionCacheLifetime) &&
+                freshMetadata is not null)
+            {
+                versionMetadata = freshMetadata;
+            }
+            else
+            {
+                try
+                {
+                    var metadata = await _launcher.GetAllVersionsAsync(ct);
+                    versionMetadata = metadata
+                        .Select(version => new CachedVersionMetadata(
+                            version.Name,
+                            version.Type ?? "release",
+                            version.ReleaseTime))
+                        .ToArray();
+                    await PieceLauncherHelperService.CacheDataAsync(VersionCacheFileName, versionMetadata, ct);
+                }
+                catch (Exception ex) when (hasCachedMetadata && cachedMetadata is not null && !ct.IsCancellationRequested)
+                {
+                    System.Diagnostics.Trace.WriteLine(
+                        $"[CmlLibVersionService] Using stale Minecraft version metadata: {ex.Message}");
+                    versionMetadata = cachedMetadata;
+                }
+            }
+
             var installedNames = new HashSet<string>(await GetInstalledVersionNamesAsync(ct), StringComparer.OrdinalIgnoreCase);
-            var metadata = await _launcher.GetAllVersionsAsync(ct);
 
             var list = new List<VersionEntry>();
             var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var v in metadata)
+            foreach (var v in versionMetadata)
             {
                 bool isInstalled = installedNames.Contains(v.Name);
                 list.Add(new VersionEntry(

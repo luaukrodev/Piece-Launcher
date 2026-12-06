@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.9.0-alpha</Version>
+    <Version>0.9.1-alpha</Version>
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\Piece Launcher.ico</ApplicationIcon>
@@ -34,4 +34,24 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="XboxAuthNet.Game.Msal" Version="0.1.3" />
   </ItemGroup>
+
+  <Target Name="StopRunningHelperServiceBeforeBuild"
+          BeforeTargets="Build"
+          Condition="'$(OS)' == 'Windows_NT'">
+    <Exec IgnoreExitCode="true"
+          Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command &quot;$eventName='Local\PieceLauncher.HelperService.StopEvent'; try { $stopEvent=[System.Threading.EventWaitHandle]::OpenExisting($eventName); $stopEvent.Set(); $stopEvent.Dispose(); Start-Sleep -Milliseconds 500 } catch {} ; $processes=Get-Process -Name 'Piece Launcher Helper Service' -ErrorAction SilentlyContinue; foreach($process in $processes){ try { $process.WaitForExit(5000) | Out-Null } catch {} }&quot;" />
+  </Target>
+
+  <Target Name="BuildHelperService" AfterTargets="Build">
+    <MSBuild Projects="..\Piece Launcher Helper Service\Piece Launcher Helper Service.csproj"
+             Targets="Restore;Build"
+             Properties="Configuration=$(Configuration);OutputPath=$(TargetDir);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=$(SelfContained)" />
+  </Target>
+
+  <Target Name="PublishHelperService" AfterTargets="Publish"
+          Condition="'$(RuntimeIdentifier)' != ''">
+    <MSBuild Projects="..\Piece Launcher Helper Service\Piece Launcher Helper Service.csproj"
+             Targets="Restore;Publish"
+             Properties="Configuration=$(Configuration);PublishDir=$(PublishDir);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=$(SelfContained)" />
+  </Target>
 </Project>

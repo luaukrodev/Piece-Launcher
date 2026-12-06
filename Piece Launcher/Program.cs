@@ -12,6 +12,19 @@ namespace Piece_Launcher
         {
             VelopackApp.Build().Run();
 
+            if (args.Length > 0 && args[0].Equals("--helper-service", StringComparison.OrdinalIgnoreCase))
+            {
+                using var helperMutex = new Mutex(
+                    initiallyOwned: true,
+                    name: @"Local\PieceLauncher.HelperService.SingleInstance",
+                    createdNew: out var isFirstHelper);
+                if (!isFirstHelper)
+                    return;
+
+                Services.Impl.PieceLauncherHelperService.RunServiceLoop();
+                return;
+            }
+
             using var singleInstanceMutex = new Mutex(
                 initiallyOwned: true,
                 name: @"Local\PieceLauncher.SingleInstance",

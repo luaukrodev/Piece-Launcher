@@ -31,6 +31,7 @@ namespace Piece_Launcher.ViewModels.Pages
         private readonly MinecraftContentManager _contentManager = new();
         private readonly MinecraftModpackImportService _modpackImportService = new();
         private readonly MinecraftInstanceManagerService _instanceManagerService = new();
+        private readonly MinecraftInstanceBackupService _backupService = new();
         private readonly AutoDismissMessage _statusMessageAutoDismiss = new();
         private readonly AutoDismissMessage _validationPopupAutoDismiss = new();
         private CancellationTokenSource? _debounceCts;
@@ -39,7 +40,7 @@ namespace Piece_Launcher.ViewModels.Pages
         private bool _suppressFilterSearch;
         private string? _selectedVersionName;
 
-        public ObservableCollection<ExploreProject> SearchResults { get; } = new();
+        public ObservableCollection<ExploreProjectItem> SearchResults { get; } = new();
         public ObservableCollection<LocalizedChoice> SortOptions { get; } = new();
         public ObservableCollection<LocalizedChoice> TypeOptions { get; } = new();
         public ObservableCollection<LocalizedChoice> ManagerCategoryOptions { get; } = new();
@@ -47,6 +48,7 @@ namespace Piece_Launcher.ViewModels.Pages
         public ObservableCollection<string> InstanceVersions { get; } = new();
         public ObservableCollection<LocalizedChoice> InstanceLoaderOptions { get; } = new();
         public ObservableCollection<InstalledContentItem> InstalledContent { get; } = new();
+        public ObservableCollection<MinecraftInstanceBackupEntry> SelectedInstanceBackups { get; } = new();
 
         public event Action<MinecraftInstanceEntry?>? SelectedInstanceChanged;
 
@@ -65,6 +67,10 @@ namespace Piece_Launcher.ViewModels.Pages
         [ObservableProperty] private bool _isInstanceInstallProgressVisible;
         [ObservableProperty] private bool _isInstanceDownloadActive;
         [ObservableProperty] private bool _showDeleteInstanceConfirmation;
+        [ObservableProperty] private bool _isCreatingBackup;
+        [ObservableProperty] private bool _isRestoringBackup;
+        [ObservableProperty] private bool _showRestoreBackupConfirmation;
+        [ObservableProperty] private MinecraftInstanceBackupEntry? _pendingRestoreBackup;
         [ObservableProperty] private MinecraftInstanceEntry? _pendingDeleteInstance;
         [ObservableProperty] private string _newInstanceName = string.Empty;
         [ObservableProperty] private string? _selectedNewInstanceVersion;
@@ -77,6 +83,7 @@ namespace Piece_Launcher.ViewModels.Pages
         public string PendingDeleteInstanceName => PendingDeleteInstance?.Name ?? string.Empty;
         private string CurrentGameDirectory => SelectedInstance?.GameDirectory ?? _defaultGameDirectory;
         public bool HasInstalledContent => FilteredInstalledContent.Any();
+        public bool HasSelectedInstanceBackups => SelectedInstanceBackups.Count > 0;
         public IEnumerable<InstalledContentItem> FilteredInstalledContent
             => SelectedManagerCategory == "all"
                 ? InstalledContent
@@ -213,6 +220,8 @@ namespace Piece_Launcher.ViewModels.Pages
 
             SelectedInstanceChanged?.Invoke(value);
             RefreshManagedContent();
+            RefreshBackups();
+            RefreshSearchResultsCompatibility();
             if (IsActive && _config.ExploreOnlyCompatible)
             {
                 CurrentPage = 1;
@@ -316,6 +325,7 @@ namespace Piece_Launcher.ViewModels.Pages
         {
             IsInstanceManagerOpen = true;
             StatusMessage = null;
+            RefreshBackups();
             _ = LoadInstanceVersionsAsync();
         }
 
@@ -325,6 +335,8 @@ namespace Piece_Launcher.ViewModels.Pages
             IsInstanceManagerOpen = false;
             ShowDeleteInstanceConfirmation = false;
             PendingDeleteInstance = null;
+            ShowRestoreBackupConfirmation = false;
+            PendingRestoreBackup = null;
         }
 
         [RelayCommand]
@@ -496,6 +508,126 @@ namespace Piece_Launcher.ViewModels.Pages
         }
 
         [RelayCommand]
+        private async Task CreateInstanceBackup()
+        {
+            var instance = SelectedInstance;
+            if (instance is null)
+                return;
+
+            IsCreatingBackup = true;
+            using var loading = _loadingService.Begin();
+            try
+            {
+                var backup = await _backupService.CreateAsync(instance);
+                RefreshBackups();
+                StatusMessage = LocalizationHelper.Format(
+                    "Lang_InstanceManager_BackupCreated",
+                    instance.Name,
+                    backup.DisplayName);
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = LocalizationHelper.Format(
+                    "Lang_InstanceManager_BackupFailed",
+                    ex.Message);
+            }
+            finally
+            {
+                IsCreatingBackup = false;
+            }
+        }
+
+        [RelayCommand]
+        private void RefreshInstanceBackups()
+        {
+            RefreshBackups();
+        }
+
+        private void RefreshBackups()
+        {
+            SelectedInstanceBackups.Clear();
+            if (SelectedInstance is null)
+            {
+                OnPropertyChanged(nameof(HasSelectedInstanceBackups));
+                return;
+            }
+
+            foreach (var backup in _backupService.List(SelectedInstance))
+                SelectedInstanceBackups.Add(backup);
+            OnPropertyChanged(nameof(HasSelectedInstanceBackups));
+        }
+
+        [RelayCommand]
+        private void RequestRestoreInstanceBackup(MinecraftInstanceBackupEntry backup)
+        {
+            PendingRestoreBackup = backup;
+            ShowRestoreBackupConfirmation = true;
+        }
+
+        [RelayCommand]
+        private void CancelRestoreInstanceBackup()
+        {
+            PendingRestoreBackup = null;
+            ShowRestoreBackupConfirmation = false;
+        }
+
+        [RelayCommand]
+        private async Task ConfirmRestoreInstanceBackup()
+        {
+            var instance = SelectedInstance;
+            var backup = PendingRestoreBackup;
+            if (instance is null || backup is null)
+                return;
+
+            IsRestoringBackup = true;
+            using var loading = _loadingService.Begin();
+            try
+            {
+                await _backupService.RestoreAsync(instance, backup);
+                RefreshBackups();
+                RefreshManagedContent();
+                StatusMessage = LocalizationHelper.Format(
+                    "Lang_InstanceManager_BackupRestored",
+                    backup.DisplayName,
+                    instance.Name);
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = LocalizationHelper.Format(
+                    "Lang_InstanceManager_RestoreFailed",
+                    ex.Message);
+            }
+            finally
+            {
+                IsRestoringBackup = false;
+                CancelRestoreInstanceBackup();
+            }
+        }
+
+        [RelayCommand]
+        private void DeleteInstanceBackup(MinecraftInstanceBackupEntry backup)
+        {
+            var instance = SelectedInstance;
+            if (instance is null)
+                return;
+
+            try
+            {
+                _backupService.Delete(instance, backup);
+                RefreshBackups();
+                StatusMessage = LocalizationHelper.Format(
+                    "Lang_InstanceManager_BackupDeleted",
+                    backup.DisplayName);
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = LocalizationHelper.Format(
+                    "Lang_InstanceManager_BackupFailed",
+                    ex.Message);
+            }
+        }
+
+        [RelayCommand]
         private void SelectInstance(MinecraftInstanceEntry instance)
         {
             SelectedInstance = instance;
@@ -545,6 +677,7 @@ namespace Piece_Launcher.ViewModels.Pages
                 return;
 
             _selectedVersionName = versionName;
+            RefreshSearchResultsCompatibility();
             if (IsActive && _config.ExploreOnlyCompatible)
             {
                 CurrentPage = 1;
@@ -760,6 +893,7 @@ namespace Piece_Launcher.ViewModels.Pages
         private void RefreshLocalizedOptions()
         {
             SortOptions.Clear();
+            SortOptions.Add(new LocalizedChoice("compatibility", LocalizationHelper.Get("Lang_MinecraftMods_SortCompatibility")));
             SortOptions.Add(new LocalizedChoice("relevance", LocalizationHelper.Get("Lang_MinecraftMods_SortRelevance")));
             SortOptions.Add(new LocalizedChoice("downloads", LocalizationHelper.Get("Lang_MinecraftMods_SortDownloads")));
             SortOptions.Add(new LocalizedChoice("newest", LocalizationHelper.Get("Lang_MinecraftMods_SortNewest")));
@@ -838,8 +972,10 @@ namespace Piece_Launcher.ViewModels.Pages
 
             try
             {
-                var target = ExploreInstallHelper.ParseVersionName(_selectedVersionName);
-                var filterByCompatibility = _config.ExploreOnlyCompatible;
+                var target = GetCurrentTarget();
+                var isCompatibilitySort = string.Equals(SelectedSort, "compatibility", StringComparison.OrdinalIgnoreCase);
+                var filterByCompatibility = _config.ExploreOnlyCompatible || isCompatibilitySort;
+
                 var query = new ExploreSearchQuery(
                     SearchText: SearchQuery,
                     ProjectType: SelectedType,
@@ -847,7 +983,7 @@ namespace Piece_Launcher.ViewModels.Pages
                     Loader: filterByCompatibility
                         ? ExploreInstallHelper.GetLoaderFilter(SelectedType, target)
                         : null,
-                    SortBy: SelectedSort,
+                    SortBy: isCompatibilitySort ? "relevance" : SelectedSort,
                     Offset: (CurrentPage - 1) * PageSize,
                     Limit: PageSize
                 );
@@ -855,10 +991,21 @@ namespace Piece_Launcher.ViewModels.Pages
                 var result = await GetExploreService(SelectedSource).SearchAsync(query, cts.Token);
                 if (version != _searchVersion) return;
 
+                var currentTarget = GetCurrentTarget();
                 SearchResults.Clear();
-                foreach (var project in result.Projects)
+
+                var items = result.Projects
+                    .Select(project => new ExploreProjectItem(project, CheckProjectCompatibility(project, currentTarget)));
+
+                if (isCompatibilitySort)
                 {
-                    SearchResults.Add(project);
+                    items = items.OrderByDescending(item => item.IsCompatible)
+                                 .ThenByDescending(item => item.Downloads);
+                }
+
+                foreach (var item in items)
+                {
+                    SearchResults.Add(item);
                 }
 
                 HasNextPage = CurrentPage * PageSize < result.TotalCount;
@@ -927,15 +1074,112 @@ namespace Piece_Launcher.ViewModels.Pages
             }
         }
 
-        [RelayCommand]
-        private async Task InstallProject(ExploreProject project)
+        public InstallTarget GetCurrentTarget()
         {
+            if (SelectedInstance != null && !SelectedInstance.IsDefault && !string.IsNullOrWhiteSpace(SelectedInstance.MinecraftVersion))
+            {
+                var loader = SelectedInstance.Loader?.ToLowerInvariant();
+                if (string.Equals(loader, "vanilla", StringComparison.OrdinalIgnoreCase))
+                    loader = null;
+                return new InstallTarget(SelectedInstance.MinecraftVersion, loader);
+            }
+
+            var parsed = ExploreInstallHelper.ParseVersionName(_selectedVersionName);
+            var parsedLoader = parsed.Loader?.ToLowerInvariant();
+            if (string.Equals(parsedLoader, "vanilla", StringComparison.OrdinalIgnoreCase))
+                parsedLoader = null;
+            return new InstallTarget(parsed.GameVersion, parsedLoader);
+        }
+
+        private static bool CheckProjectCompatibility(ExploreProject project, InstallTarget target)
+        {
+            var isMod = ExploreInstallHelper.IsMod(project.ProjectType);
+            var isVanilla = ExploreInstallHelper.IsVanilla(target);
+
+            // 1. Vanilla Minecraft CANNOT run mods!
+            if (isMod && isVanilla)
+                return false;
+
+            // 2. Game version check
+            if (!string.IsNullOrWhiteSpace(target.GameVersion))
+            {
+                if (project.GameVersions != null && project.GameVersions.Count > 0)
+                {
+                    bool versionMatch = project.GameVersions.Contains(target.GameVersion, StringComparer.OrdinalIgnoreCase);
+                    if (!versionMatch)
+                        return false;
+                }
+            }
+
+            // 3. Loader check for mods
+            if (isMod && !isVanilla)
+            {
+                var projectLoaders = project.Categories?
+                    .Where(c => c.Equals("fabric", StringComparison.OrdinalIgnoreCase) ||
+                                c.Equals("forge", StringComparison.OrdinalIgnoreCase) ||
+                                c.Equals("neoforge", StringComparison.OrdinalIgnoreCase) ||
+                                c.Equals("quilt", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                if (projectLoaders != null && projectLoaders.Count > 0)
+                {
+                    if (!ExploreInstallHelper.IsLoaderCompatible(target.Loader, projectLoaders))
+                        return false;
+                }
+            }
+
+            return true;
+        }
+
+        private void RefreshSearchResultsCompatibility()
+        {
+            var target = GetCurrentTarget();
+            var isCompatibilitySort = string.Equals(SelectedSort, "compatibility", StringComparison.OrdinalIgnoreCase);
+
+            foreach (var item in SearchResults)
+            {
+                item.IsCompatible = CheckProjectCompatibility(item.Project, target);
+            }
+
+            if (isCompatibilitySort && SearchResults.Count > 0)
+            {
+                var sorted = SearchResults
+                    .OrderByDescending(item => item.IsCompatible)
+                    .ThenByDescending(item => item.Downloads)
+                    .ToList();
+
+                SearchResults.Clear();
+                foreach (var item in sorted)
+                {
+                    SearchResults.Add(item);
+                }
+            }
+        }
+
+        [RelayCommand]
+        private async Task InstallProject(object? parameter)
+        {
+            var project = parameter switch
+            {
+                ExploreProjectItem item => item.Project,
+                ExploreProject p => p,
+                _ => null
+            };
+            if (project == null) return;
+
             using var loading = _loadingService.Begin();
             IsInstallingProject = true;
             StatusMessage = LocalizationHelper.Format("Lang_MinecraftMods_Downloading", project.Title);
             try
             {
-                var target = ExploreInstallHelper.ParseVersionName(_selectedVersionName);
+                var target = GetCurrentTarget();
+                if (!CheckProjectCompatibility(project, target))
+                {
+                    StatusMessage = LocalizationHelper.Format("Lang_MinecraftMods_NoCompatibleProjectVersion", project.Title);
+                    TriggerValidationPopup();
+                    return;
+                }
+
                 var service = GetExploreService(project.Source);
                 var versions = await service.GetProjectVersionsAsync(project.Id, target.GameVersion);
                 var best = ExploreInstallHelper.PickBest(versions, target, project.ProjectType);
@@ -991,12 +1235,21 @@ namespace Piece_Launcher.ViewModels.Pages
         }
 
         [RelayCommand]
-        private async Task ViewProject(ExploreProject project)
+        private async Task ViewProject(object? parameter)
         {
+            var project = parameter switch
+            {
+                ExploreProjectItem item => item.Project,
+                ExploreProject p => p,
+                _ => null
+            };
+            if (project == null) return;
+
             var vm = new ModDetailPageViewModel(GetExploreService(project.Source), CurrentGameDirectory,
                 onBack: () => IsDetailViewOpen = false,
                 onValidationFailed: () => TriggerValidationPopup(),
-                getSelectedVersionName: () => _selectedVersionName);
+                getSelectedVersionName: () => _selectedVersionName,
+                getTarget: GetCurrentTarget);
 
             DetailViewModel = vm;
             IsDetailViewOpen = true;

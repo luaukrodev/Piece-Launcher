@@ -246,6 +246,23 @@ namespace Piece_Launcher.Services.Impl
 
         private ExploreProject ToProject(CurseForgeMod mod)
         {
+            var categories = GetCategories(mod.Categories).ToList();
+            var loadersFromFiles = mod.LatestFiles
+                .SelectMany(file => file.GameVersions ?? new List<string>())
+                .Concat(mod.LatestFilesIndexes.Select(file => file.GameVersion))
+                .Where(IsLoaderName)
+                .Select(l => l.ToLowerInvariant());
+
+            var loadersFromType = mod.LatestFilesIndexes
+                .Select(file => LoaderTypeToString(file.ModLoader))
+                .OfType<string>();
+
+            foreach (var loader in loadersFromFiles.Concat(loadersFromType).Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                if (!categories.Contains(loader, StringComparer.OrdinalIgnoreCase))
+                    categories.Add(loader);
+            }
+
             return new ExploreProject(
                 mod.Id.ToString(CultureInfo.InvariantCulture),
                 mod.Name,
@@ -256,10 +273,19 @@ namespace Piece_Launcher.Services.Impl
                 "mod",
                 SourceName,
                 GetGameVersions(mod),
-                GetCategories(mod.Categories),
+                categories,
                 mod.DateModified
             );
         }
+
+        private static string? LoaderTypeToString(int? loaderType) => loaderType switch
+        {
+            1 => "forge",
+            4 => "fabric",
+            5 => "quilt",
+            6 => "neoforge",
+            _ => null
+        };
 
         private static ExploreProjectVersion ToProjectVersion(CurseForgeFile file, int projectId, string? loader)
         {
@@ -360,6 +386,7 @@ namespace Piece_Launcher.Services.Impl
         private sealed class CurseForgeLatestFileIndex
         {
             [JsonPropertyName("gameVersion")] public string GameVersion { get; set; } = string.Empty;
+            [JsonPropertyName("modLoader")] public int? ModLoader { get; set; }
         }
 
         private sealed class CurseForgeFile

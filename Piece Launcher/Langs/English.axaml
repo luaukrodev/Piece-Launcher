@@ -20,6 +20,11 @@
     <!-- Home Page -->
     <sys:String x:Key="Lang_Home_ReadyToPlay">READY TO PLAY</sys:String>
     <sys:String x:Key="Lang_JavaEdition_Greeting">Let's play,</sys:String>
+    <sys:String x:Key="Lang_Home_Welcome">Welcome!</sys:String>
+    <sys:String x:Key="Lang_Home_NoVersions">No versions installed yet</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepProfile">Choose a profile to play</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepVersion">Choose a version to play</sys:String>
+    <sys:String x:Key="Lang_Home_NextStepInstall">Install a version to play</sys:String>
     <sys:String x:Key="Lang_JavaEdition_SelectProfile">Select profile</sys:String>
     <sys:String x:Key="Lang_JavaEdition_SelectVersion">Select version</sys:String>
     <sys:String x:Key="Lang_Home_ChooseVersion">Choose your version and jump in.</sys:String>
@@ -32,12 +37,16 @@
     <sys:String x:Key="Lang_Profiles_Title">PROFILES</sys:String>
     <sys:String x:Key="Lang_Profiles_Subtitle">My Profiles</sys:String>
     <sys:String x:Key="Lang_Profiles_NewProfile">New Profile</sys:String>
+    <sys:String x:Key="Lang_Profiles_CloseProfileCreation">Close profile creation</sys:String>
+    <sys:String x:Key="Lang_Profiles_CreateDescription">Name an offline profile (1–16 characters), or sign in with Microsoft for online play and skins.</sys:String>
     <sys:String x:Key="Lang_Profiles_ProfileNameWatermark">Profile name...</sys:String>
     <sys:String x:Key="Lang_Profiles_AddOffline">Add Offline</sys:String>
     <sys:String x:Key="Lang_Profiles_NoProfiles">No profiles yet</sys:String>
     <sys:String x:Key="Lang_Profiles_ClickToAdd">Click "New Profile" to add one</sys:String>
     <sys:String x:Key="Lang_Profiles_Remove">Remove</sys:String>
     <sys:String x:Key="Lang_Profiles_Manage">Manage profile</sys:String>
+    <sys:String x:Key="Lang_Profiles_NameExists">A profile named “{0}” already exists.</sys:String>
+    <sys:String x:Key="Lang_Profiles_OfflineCreated">Created profile “{0}”.</sys:String>
 
     <!-- Profile Management Page -->
     <sys:String x:Key="Lang_ProfileManagement_Title">Manage profile</sys:String>
@@ -112,6 +121,9 @@
     <sys:String x:Key="Lang_Versions_TargetMinecraft">Target Minecraft Version:</sys:String>
     <sys:String x:Key="Lang_Versions_SelectLoader">Select Mod Loader</sys:String>
     <sys:String x:Key="Lang_Versions_LoaderVersion">Loader Version</sys:String>
+    <sys:String x:Key="Lang_Versions_RefreshPage">Refresh page</sys:String>
+    <sys:String x:Key="Lang_Versions_LoadingLoaderVersions">Loading loader versions...</sys:String>
+    <sys:String x:Key="Lang_Versions_RefreshFailed">Could not refresh this page: {0}</sys:String>
     <sys:String x:Key="Lang_Versions_SelectVersionWatermark">Select version...</sys:String>
     <sys:String x:Key="Lang_Versions_Recommended">Recommended</sys:String>
     <sys:String x:Key="Lang_Versions_LoaderAlreadyInstalled">This loader is already installed for this version!</sys:String>
@@ -223,6 +235,12 @@
     <sys:String x:Key="Lang_Settings_DesertSandTheme">Desert Sand</sys:String>
     <sys:String x:Key="Lang_Settings_MonochromeTheme">Monochrome</sys:String>
     <sys:String x:Key="Lang_Settings_LightTheme">Light</sys:String>
+    <sys:String x:Key="Lang_Settings_CyberPinkTheme">Cyber Pink</sys:String>
+    <sys:String x:Key="Lang_Settings_ArcticLightTheme">Arctic Light</sys:String>
+    <sys:String x:Key="Lang_Settings_AmberGoldTheme">Amber Gold</sys:String>
+    <sys:String x:Key="Lang_Settings_MintDarkTheme">Mint Dark</sys:String>
+    <sys:String x:Key="Lang_Settings_GraphiteLightTheme">Graphite Light</sys:String>
+    <sys:String x:Key="Lang_Settings_BlackWhiteTheme">Black &amp; White</sys:String>
     <sys:String x:Key="Lang_Global_Downloads">Downloads</sys:String>
     <sys:String x:Key="Lang_Global_License">License</sys:String>
     <sys:String x:Key="Lang_Global_Minimize">Minimize</sys:String>
@@ -240,6 +258,7 @@
     <sys:String x:Key="Lang_MinecraftMods_NoCompatibleProjectVersion">No compatible version of {0} is available for the selected Minecraft version and mod loader.</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_Installed">Installed {0} successfully.</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_InstallFailed">Could not install {0}: {1}</sys:String>
+    <sys:String x:Key="Lang_MinecraftMods_SortCompatibility">Compatibility</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_SortRelevance">Relevance</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_SortDownloads">Downloads</sys:String>
     <sys:String x:Key="Lang_MinecraftMods_SortNewest">Newest</sys:String>
@@ -297,6 +316,20 @@
     <sys:String x:Key="Lang_InstanceManager_Created">Created instance {0}.</sys:String>
     <sys:String x:Key="Lang_InstanceManager_DeleteFailed">Could not delete the instance: {0}</sys:String>
     <sys:String x:Key="Lang_InstanceManager_Deleted">Deleted instance {0}.</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_Backups">Backups</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_CreateBackup">Create backup</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_RefreshBackups">Refresh</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_NoBackups">No backups have been created for this instance.</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_RestoreBackup">Restore</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_DeleteBackup">Delete</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_RestoreBackupTitle">Restore backup</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_RestoreBackupPrompt">Restore this backup? The current instance files will be replaced.</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_ConfirmRestore">Restore backup</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_BackupCreated">Created a backup of {0} at {1}.</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_BackupDeleted">Deleted backup {0}.</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_BackupRestored">Restored {0} to instance {1}.</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_BackupFailed">Could not manage the backup: {0}</sys:String>
+    <sys:String x:Key="Lang_InstanceManager_RestoreFailed">Could not restore the backup: {0}</sys:String>
     <sys:String x:Key="Lang_ModDetail_LoadProjectFailed">Could not load project details: {0}</sys:String>
     <sys:String x:Key="Lang_ModDetail_LoadVersionsFailed">Could not load versions: {0}</sys:String>
     <sys:String x:Key="Lang_ModDetail_NoVersions">No versions are available to install.</sys:String>
@@ -363,4 +396,29 @@
     <sys:String x:Key="Lang_Versions_TypeBeta">Old beta</sys:String>
     <sys:String x:Key="Lang_Versions_TypeAlpha">Old alpha</sys:String>
     <sys:String x:Key="Lang_Versions_TypeCustom">Other</sys:String>
+    <sys:String x:Key="Lang_MinecraftMods_Uncompatible">Uncompatible</sys:String>
+    <sys:String x:Key="Lang_ModDetail_UncompatibleVersion">Uncompatible version</sys:String>
+
+    <!-- Performance & Optimization -->
+    <sys:String x:Key="Lang_Settings_Performance">Performance</sys:String>
+    <sys:String x:Key="Lang_Settings_AutoOptimization">Use automatic recommendation based on your PC</sys:String>
+    <sys:String x:Key="Lang_Settings_AutoOptimizationDescription">Analyzes your processor cores and available RAM to automatically balance visual smoothness and system responsiveness.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptimizationLevel">Optimization level</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Automatic">Automatic</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Light">Light</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Low">Low</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Medium">Medium</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_High">High</sys:String>
+    <sys:String x:Key="Lang_Settings_Opt_Maximum">Maximum</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Light">Full animations and rich visual transitions. Recommended for high-end PCs.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Low">Slightly reduced animation times and enables startup helper pre-caching. Balanced performance.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Medium">Fast animations (half duration) and startup pre-caching. Great for everyday performance.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_High">Animations completely removed, instant transitions, and aggressive memory cleanup. Recommended for budget PCs.</sys:String>
+    <sys:String x:Key="Lang_Settings_OptDesc_Maximum">Maximum speed. All animations stripped, lowest CPU usage, aggressive GC, and startup pre-cache enabled. Maximum FPS and responsiveness.</sys:String>
+    <sys:String x:Key="Lang_Settings_RunHelperService">Pre-load now</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceRunning">Pre-loading version manifests and metadata...</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceComplete">Pre-loading completed successfully ({0} items cached).</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceNone">No recent pre-loading recorded. Runs automatically at PC startup.</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceRunningProcess">● Running in background</sys:String>
+    <sys:String x:Key="Lang_Settings_HelperServiceStopped">○ Inactive</sys:String>
 </ResourceDictionary>

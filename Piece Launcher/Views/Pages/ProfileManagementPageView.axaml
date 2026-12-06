@@ -13,15 +13,15 @@
                 <Button Classes="piece" Padding="12,8"
                         HorizontalAlignment="Left" Command="{Binding CancelCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="←" FontSize="15" VerticalAlignment="Center"/>
+                        <controls:PieceIcon Kind="ChevronLeft" Width="12" Height="12"
+                                           Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                           VerticalAlignment="Center"/>
                         <TextBlock Text="{DynamicResource Lang_ProfileManagement_Back}"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <TextBlock Text="{DynamicResource Lang_ProfileManagement_Title}"
-                           FontSize="32" FontWeight="Black" Foreground="{DynamicResource PieceTextPrimaryBrush}"/>
-                <TextBlock Text="{DynamicResource Lang_ProfileManagement_Subtitle}"
-                           Foreground="{DynamicResource PieceTextSecondaryBrush}" TextWrapping="Wrap"/>
+                <TextBlock Text="{DynamicResource Lang_ProfileManagement_Title}" Classes="PageTitle"/>
+                <TextBlock Text="{DynamicResource Lang_ProfileManagement_Subtitle}" Classes="PageSubtitle"/>
             </StackPanel>
 
             <Border Background="{DynamicResource ThemeCardBackgroundBrush}"
@@ -93,8 +93,8 @@
                                 IsEnabled="{Binding CanSaveSkin}"
                                 IsVisible="{Binding IsOfflineProfile}"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding SkinError}" Foreground="{DynamicResource PieceOrangeFaceBrush}"
-                               TextWrapping="Wrap" IsVisible="{Binding HasSkinError}"/>
+                    <TextBlock Text="{Binding SkinError}" Classes="ErrorMessage"
+                               IsVisible="{Binding HasSkinError}"/>
                 </StackPanel>
             </Border>
 
@@ -103,9 +103,8 @@
                         HorizontalAlignment="Left"
                         Command="{Binding RemoveProfileCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Path Width="18" Height="18"
-                              Data="M6 7 L18 7 L17 21 L7 21 Z M4 5 L20 5 M9 5 L9 3 L15 3 L15 5 M10 10 L10 18 M14 10 L14 18"
-                              Stroke="{DynamicResource PieceTextPrimaryBrush}" StrokeThickness="1.8"/>
+                        <controls:PieceIcon Kind="Trash" Width="18" Height="18"
+                                            Stroke="{DynamicResource PieceTextPrimaryBrush}"/>
                         <TextBlock Text="{DynamicResource Lang_Profiles_Remove}"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
