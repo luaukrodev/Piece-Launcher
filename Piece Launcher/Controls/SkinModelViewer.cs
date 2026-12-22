@@ -85,7 +85,6 @@ namespace Piece_Launcher.Controls
                 }
 
                 cells.Sort((left, right) => left.Depth.CompareTo(right.Depth));
-            _brushes.Clear();
 
             foreach (var cell in cells)
             {
@@ -106,6 +105,7 @@ namespace Piece_Launcher.Controls
         private void LoadSkinPixels()
         {
             _pixels = null;
+            _brushes.Clear();
             var bitmap = SkinBitmap;
             if (bitmap == null || bitmap.PixelSize.Width != 64 || bitmap.PixelSize.Height is not (32 or 64))
             {
@@ -151,16 +151,26 @@ namespace Piece_Launcher.Controls
             var stepY = boxHeight / height;
             var stepZ = boxDepth / depth;
 
+            bool Visible(double x, double y, double z)
+                => expansion > 0 || Project(new Point3(x, y, z)).Depth > 0;
+
+            var front = Visible(0, 0, 1);
+            var back = Visible(0, 0, -1);
+            var side = Visible(1, 0, 0);
+            var oppositeSide = Visible(-1, 0, 0);
+            var top = Visible(0, -1, 0);
+            var bottom = Visible(0, 1, 0);
+
             for (var y = 0; y < height; y++)
             for (var x = 0; x < width; x++)
             {
-                AddCell(cells,
+                if (front) AddCell(cells,
                     new Point3(center.X - boxWidth / 2 + x * stepX, center.Y - boxHeight / 2 + y * stepY, center.Z + boxDepth / 2),
                     new Point3(center.X - boxWidth / 2 + (x + 1) * stepX, center.Y - boxHeight / 2 + y * stepY, center.Z + boxDepth / 2),
                     new Point3(center.X - boxWidth / 2 + (x + 1) * stepX, center.Y - boxHeight / 2 + (y + 1) * stepY, center.Z + boxDepth / 2),
                     new Point3(center.X - boxWidth / 2 + x * stepX, center.Y - boxHeight / 2 + (y + 1) * stepY, center.Z + boxDepth / 2),
                     frontU + x, frontV + y);
-                AddCell(cells,
+                if (back) AddCell(cells,
                     new Point3(center.X + boxWidth / 2 - x * stepX, center.Y - boxHeight / 2 + y * stepY, center.Z - boxDepth / 2),
                     new Point3(center.X + boxWidth / 2 - (x + 1) * stepX, center.Y - boxHeight / 2 + y * stepY, center.Z - boxDepth / 2),
                     new Point3(center.X + boxWidth / 2 - (x + 1) * stepX, center.Y - boxHeight / 2 + (y + 1) * stepY, center.Z - boxDepth / 2),
@@ -171,13 +181,13 @@ namespace Piece_Launcher.Controls
             for (var y = 0; y < height; y++)
             for (var z = 0; z < depth; z++)
             {
-                AddCell(cells,
+                if (side) AddCell(cells,
                     new Point3(center.X + boxWidth / 2, center.Y - boxHeight / 2 + y * stepY, center.Z + boxDepth / 2 - z * stepZ),
                     new Point3(center.X + boxWidth / 2, center.Y - boxHeight / 2 + y * stepY, center.Z + boxDepth / 2 - (z + 1) * stepZ),
                     new Point3(center.X + boxWidth / 2, center.Y - boxHeight / 2 + (y + 1) * stepY, center.Z + boxDepth / 2 - (z + 1) * stepZ),
                     new Point3(center.X + boxWidth / 2, center.Y - boxHeight / 2 + (y + 1) * stepY, center.Z + boxDepth / 2 - z * stepZ),
                     sideU + z, sideV + y);
-                AddCell(cells,
+                if (oppositeSide) AddCell(cells,
                     new Point3(center.X - boxWidth / 2, center.Y - boxHeight / 2 + y * stepY, center.Z - boxDepth / 2 + (z + 1) * stepZ),
                     new Point3(center.X - boxWidth / 2, center.Y - boxHeight / 2 + y * stepY, center.Z - boxDepth / 2 + z * stepZ),
                     new Point3(center.X - boxWidth / 2, center.Y - boxHeight / 2 + (y + 1) * stepY, center.Z - boxDepth / 2 + z * stepZ),
@@ -188,13 +198,13 @@ namespace Piece_Launcher.Controls
             for (var z = 0; z < depth; z++)
             for (var x = 0; x < width; x++)
             {
-                AddCell(cells,
+                if (top) AddCell(cells,
                     new Point3(center.X - boxWidth / 2 + x * stepX, center.Y - boxHeight / 2, center.Z + boxDepth / 2 - z * stepZ),
                     new Point3(center.X - boxWidth / 2 + (x + 1) * stepX, center.Y - boxHeight / 2, center.Z + boxDepth / 2 - z * stepZ),
                     new Point3(center.X - boxWidth / 2 + (x + 1) * stepX, center.Y - boxHeight / 2, center.Z + boxDepth / 2 - (z + 1) * stepZ),
                     new Point3(center.X - boxWidth / 2 + x * stepX, center.Y - boxHeight / 2, center.Z + boxDepth / 2 - (z + 1) * stepZ),
                     topU + x, topV + z);
-                AddCell(cells,
+                if (bottom) AddCell(cells,
                     new Point3(center.X - boxWidth / 2 + x * stepX, center.Y + boxHeight / 2, center.Z - boxDepth / 2 + (z + 1) * stepZ),
                     new Point3(center.X - boxWidth / 2 + (x + 1) * stepX, center.Y + boxHeight / 2, center.Z - boxDepth / 2 + (z + 1) * stepZ),
                     new Point3(center.X - boxWidth / 2 + (x + 1) * stepX, center.Y + boxHeight / 2, center.Z - boxDepth / 2 + z * stepZ),

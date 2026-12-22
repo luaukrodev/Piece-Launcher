@@ -67,6 +67,14 @@ namespace Piece_Launcher.ViewModels.Pages
         [ObservableProperty]
         private bool _isVersionPopupOpen;
 
+        [ObservableProperty]
+        private MinecraftInstanceEntry? _activeInstance;
+
+        public bool IsActiveInstanceNonDefault => ActiveInstance is { IsDefault: false };
+        public string ActiveInstanceDescription => ActiveInstance is null
+            ? string.Empty
+            : $"{ActiveInstance.Name} · {ActiveInstance.MinecraftVersion ?? LocalizationHelper.Get("Lang_Instances_UnknownVersion")} · {ActiveInstance.Loader ?? "Vanilla"}";
+
         public ObservableCollection<ProfileEntry> UserProfiles { get; }
         public ObservableCollection<InstalledVersionOption> InstalledVersions { get; }
         public Bitmap? JavaThumbnail => JavaThumbnailAsset;
@@ -175,6 +183,15 @@ namespace Piece_Launcher.ViewModels.Pages
             NotifyPlayHintChanged();
         }
 
+        partial void OnActiveInstanceChanged(MinecraftInstanceEntry? value)
+        {
+            OnPropertyChanged(nameof(IsActiveInstanceNonDefault));
+            OnPropertyChanged(nameof(ActiveInstanceDescription));
+        }
+
+        public void UpdateActiveInstance(MinecraftInstanceEntry? instance)
+            => ActiveInstance = instance;
+
         private void OnPlayRequirementsChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             OnPropertyChanged(nameof(HasInstalledVersions));
@@ -256,6 +273,8 @@ namespace Piece_Launcher.ViewModels.Pages
         [RelayCommand]
         private void ToggleVersionPopup()
         {
+            if (IsActiveInstanceNonDefault)
+                return;
             IsProfilePopupOpen = false;
             IsVersionPopupOpen = !IsVersionPopupOpen;
         }

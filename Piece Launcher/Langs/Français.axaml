@@ -9,6 +9,7 @@
     <sys:String x:Key="Lang_Nav_MinecraftMods">Mods Minecraft</sys:String>
     <sys:String x:Key="Lang_Nav_Community">CommunautÃ©</sys:String>
     <sys:String x:Key="Lang_Nav_Settings">ParamÃ¨tres</sys:String>
+    <sys:String x:Key="Lang_Nav_Instances">Instances</sys:String>
 
     <!-- Global / Launch Bar -->
     <sys:String x:Key="Lang_Global_Player">JOUEUR</sys:String>
@@ -378,4 +379,15 @@
     <sys:String x:Key="Lang_Settings_HelperServiceNone">Aucun préchargement récent. S'exécute automatiquement au démarrage du PC.</sys:String>
     <sys:String x:Key="Lang_Settings_HelperServiceRunningProcess">● Actif en arrière-plan</sys:String>
     <sys:String x:Key="Lang_Settings_HelperServiceStopped">○ Inactif</sys:String>
+    <sys:String x:Key="Lang_Settings_AlwaysLookForInstances">Always look for instances</sys:String>
+    <sys:String x:Key="Lang_Instances_MissingVersion">This instance has no fixed Minecraft version. Select a version and loader before playing.</sys:String>
+    <sys:String x:Key="Lang_Instances_UnsupportedClient">This client is not supported by Piece Launcher. The client is not included.</sys:String>
+    <sys:String x:Key="Lang_ModsManager_ImportedUseNow">Imported {0}. It is not active yet. Use Now</sys:String>
+    <sys:String x:Key="Lang_Instances_UnknownVersion">Unknown version</sys:String>
+    <sys:String x:Key="Lang_Instances_UseNow">Use now</sys:String>
+    <sys:String x:Key="Lang_Instances_FoundTitle">Minecraft instances found</sys:String>
+    <sys:String x:Key="Lang_Instances_SelectAll">Select all</sys:String>
+    <sys:String x:Key="Lang_Instances_Ignore">Ignore this time</sys:String>
+    <sys:String x:Key="Lang_Instances_NeverShow">Do not show again</sys:String>
+    <sys:String x:Key="Lang_Instances_ImportSelected">Import selected</sys:String>
 </ResourceDictionary>

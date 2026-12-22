@@ -51,6 +51,7 @@ namespace Piece_Launcher.ViewModels.Pages
         public ObservableCollection<MinecraftInstanceBackupEntry> SelectedInstanceBackups { get; } = new();
 
         public event Action<MinecraftInstanceEntry?>? SelectedInstanceChanged;
+        public event Action? ManageInstancesRequested;
 
         [ObservableProperty] private MinecraftInstanceEntry? _selectedInstance;
         [ObservableProperty] private bool _isManagerView;
@@ -82,6 +83,7 @@ namespace Piece_Launcher.ViewModels.Pages
             && !string.IsNullOrWhiteSpace(SelectedNewInstanceVersion);
         public string PendingDeleteInstanceName => PendingDeleteInstance?.Name ?? string.Empty;
         private string CurrentGameDirectory => SelectedInstance?.GameDirectory ?? _defaultGameDirectory;
+        private int _contentScanGeneration;
         public bool HasInstalledContent => FilteredInstalledContent.Any();
         public bool HasSelectedInstanceBackups => SelectedInstanceBackups.Count > 0;
         public IEnumerable<InstalledContentItem> FilteredInstalledContent
@@ -149,6 +151,20 @@ namespace Piece_Launcher.ViewModels.Pages
 
         public bool IsMasterViewOpen => !IsDetailViewOpen;
 
+        private static bool IsUnsupportedInstance(MinecraftInstanceEntry instance)
+        {
+            var path = instance.ImportSourceDirectory ?? instance.GameDirectory;
+            var segments = path.Split(
+                new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar },
+                StringSplitOptions.RemoveEmptyEntries);
+            return segments.Any(segment =>
+                string.Equals(segment, "Badlion Client", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(segment, "Lunar Client", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(segment, ".lunarclient", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(segment, "TLauncher", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(segment, ".tlauncher", StringComparison.OrdinalIgnoreCase));
+        }
+
         partial void OnIsDetailViewOpenChanged(bool value)
         {
             OnPropertyChanged(nameof(IsMasterViewOpen));
@@ -188,7 +204,14 @@ namespace Piece_Launcher.ViewModels.Pages
             }
 
             foreach (var instance in config.MinecraftInstances)
+            {
+                if (IsUnsupportedInstance(instance))
+                {
+                    instance.IsUnsupported = true;
+                    instance.UnsupportedReason = LocalizationHelper.Get("Lang_Instances_UnsupportedClient");
+                }
                 Instances.Add(instance);
+            }
 
             SelectedInstance = Instances.FirstOrDefault(instance =>
                 instance.Id == config.LastSelectedMinecraftInstanceId) ?? defaultInstance;
@@ -201,13 +224,13 @@ namespace Piece_Launcher.ViewModels.Pages
                         RefreshLocalizedOptions();
                         RefreshManagerCategories();
                         RefreshInstanceLoaderOptions();
-                        RefreshManagedContent();
+                        _ = RefreshManagedContentAsync();
                     });
             };
             RefreshLocalizedOptions();
             RefreshManagerCategories();
             RefreshInstanceLoaderOptions();
-            RefreshManagedContent();
+            _ = RefreshManagedContentAsync();
         }
 
         partial void OnSelectedInstanceChanged(MinecraftInstanceEntry? value)
@@ -219,7 +242,7 @@ namespace Piece_Launcher.ViewModels.Pages
             }
 
             SelectedInstanceChanged?.Invoke(value);
-            RefreshManagedContent();
+            _ = RefreshManagedContentAsync();
             RefreshBackups();
             RefreshSearchResultsCompatibility();
             if (IsActive && _config.ExploreOnlyCompatible)
@@ -233,7 +256,7 @@ namespace Piece_Launcher.ViewModels.Pages
         {
             OnPropertyChanged(nameof(IsBrowseView));
             if (value)
-                RefreshManagedContent();
+                _ = RefreshManagedContentAsync();
         }
 
         partial void OnSelectedManagerCategoryChanged(string value)
@@ -317,16 +340,13 @@ namespace Piece_Launcher.ViewModels.Pages
                 return;
 
             Instances.Add(instance);
-            SelectedInstance = instance;
+            StatusMessage = LocalizationHelper.Format("Lang_ModsManager_ImportedUseNow", instance.Name);
         }
 
         [RelayCommand]
         private void OpenInstanceManager()
         {
-            IsInstanceManagerOpen = true;
-            StatusMessage = null;
-            RefreshBackups();
-            _ = LoadInstanceVersionsAsync();
+            ManageInstancesRequested?.Invoke();
         }
 
         [RelayCommand]
@@ -344,6 +364,8 @@ namespace Piece_Launcher.ViewModels.Pages
         {
             await LoadInstanceVersionsAsync();
         }
+
+        public Task RefreshInstanceVersions() => LoadInstanceVersionsAsync();
 
         private async Task LoadInstanceVersionsAsync()
         {
@@ -585,7 +607,7 @@ namespace Piece_Launcher.ViewModels.Pages
             {
                 await _backupService.RestoreAsync(instance, backup);
                 RefreshBackups();
-                RefreshManagedContent();
+                _ = RefreshManagedContentAsync();
                 StatusMessage = LocalizationHelper.Format(
                     "Lang_InstanceManager_BackupRestored",
                     backup.DisplayName,
@@ -657,7 +679,6 @@ namespace Piece_Launcher.ViewModels.Pages
                 _config.MinecraftInstances.Add(instance);
                 _config.Save();
                 Instances.Add(instance);
-                SelectedInstance = instance;
                 var completeMessage = LocalizationHelper.Format("Lang_ModsManager_Imported", instance.Name);
                 StatusMessage = completeMessage;
             }
@@ -725,30 +746,35 @@ namespace Piece_Launcher.ViewModels.Pages
         }
 
         [RelayCommand]
-        private void RefreshManagedContent()
+        private async Task RefreshManagedContentAsync()
         {
-            InstalledContent.Clear();
-            if (SelectedInstance is null || !Directory.Exists(SelectedInstance.GameDirectory))
-            {
-                OnPropertyChanged(nameof(FilteredInstalledContent));
-                OnPropertyChanged(nameof(HasInstalledContent));
-                return;
-            }
+            var generation = ++_contentScanGeneration;
+            var instance = SelectedInstance;
+            IReadOnlyList<InstalledContentItem> items = Array.Empty<InstalledContentItem>();
+            string? error = null;
 
             try
             {
-                foreach (var item in _contentManager.Scan(SelectedInstance))
-                    InstalledContent.Add(item);
-                OnPropertyChanged(nameof(FilteredInstalledContent));
-                OnPropertyChanged(nameof(HasInstalledContent));
+                if (instance is not null)
+                    items = await Task.Run(() => Directory.Exists(instance.GameDirectory)
+                        ? _contentManager.Scan(instance)
+                        : Array.Empty<InstalledContentItem>());
             }
             catch (Exception ex)
             {
-                InstalledContent.Clear();
-                OnPropertyChanged(nameof(FilteredInstalledContent));
-                OnPropertyChanged(nameof(HasInstalledContent));
-                StatusMessage = LocalizationHelper.Format("Lang_ModsManager_ActionFailed", ex.Message);
+                error = ex.Message;
             }
+
+            if (generation != _contentScanGeneration)
+                return;
+
+            InstalledContent.Clear();
+            foreach (var item in items)
+                InstalledContent.Add(item);
+            OnPropertyChanged(nameof(FilteredInstalledContent));
+            OnPropertyChanged(nameof(HasInstalledContent));
+            if (error is not null)
+                StatusMessage = LocalizationHelper.Format("Lang_ModsManager_ActionFailed", error);
         }
 
         [RelayCommand]
@@ -760,7 +786,7 @@ namespace Piece_Launcher.ViewModels.Pages
             try
             {
                 await _contentManager.SetEnabledAsync(SelectedInstance, item, !item.IsEnabled);
-                RefreshManagedContent();
+                _ = RefreshManagedContentAsync();
             }
             catch (Exception ex)
             {
@@ -799,7 +825,7 @@ namespace Piece_Launcher.ViewModels.Pages
                 ShowRemoveConfirmation = false;
                 PendingRemovalItem = null;
                 PendingRemovalInstance = null;
-                RefreshManagedContent();
+                _ = RefreshManagedContentAsync();
             }
             catch (Exception ex)
             {
@@ -866,7 +892,7 @@ namespace Piece_Launcher.ViewModels.Pages
                     Name = record.Name
                 }, item.RelativePath);
                 StatusMessage = LocalizationHelper.Format("Lang_ModsManager_Updated", item.Name);
-                RefreshManagedContent();
+                _ = RefreshManagedContentAsync();
             }
             catch (Exception ex)
             {
@@ -962,7 +988,6 @@ namespace Piece_Launcher.ViewModels.Pages
 
         private async Task PerformSearchCore()
         {
-            using var loading = _loadingService.Begin();
             _requestCts?.Cancel();
             var cts = _requestCts = new CancellationTokenSource();
             var version = ++_searchVersion;
@@ -1220,7 +1245,7 @@ namespace Piece_Launcher.ViewModels.Pages
                         project.ProjectType,
                         target.GameVersion,
                         target.Loader));
-                    RefreshManagedContent();
+                    _ = RefreshManagedContentAsync();
                 }
                 StatusMessage = successMessage;
             }

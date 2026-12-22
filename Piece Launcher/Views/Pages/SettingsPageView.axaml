@@ -149,6 +149,8 @@
                         <TextBlock Text="{DynamicResource Lang_Settings_ImporterDescription}"
                                    Foreground="{DynamicResource PieceTextSecondaryBrush}"
                                    TextWrapping="Wrap"/>
+                        <CheckBox Content="{DynamicResource Lang_Settings_AlwaysLookForInstances}"
+                                  IsChecked="{Binding Config.AlwaysLookForInstances, Mode=TwoWay}"/>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Content="{DynamicResource Lang_Settings_FindLaunchers}"
                                     Classes="piece"

@@ -7,6 +7,7 @@
     <sys:String x:Key="Lang_Nav_MinecraftMods">Minecraft 모드</sys:String>
     <sys:String x:Key="Lang_Nav_Community">커뮤니티</sys:String>
     <sys:String x:Key="Lang_Nav_Settings">설정</sys:String>
+    <sys:String x:Key="Lang_Nav_Instances">인스턴스</sys:String>
     <sys:String x:Key="Lang_Global_Player">플레이어</sys:String>
     <sys:String x:Key="Lang_Global_Type">유형</sys:String>
     <sys:String x:Key="Lang_Global_Version">버전</sys:String>
@@ -252,4 +253,15 @@
     <sys:String x:Key="Lang_Settings_HelperServiceNone">최근 미리 로드 기록이 없습니다. PC 부팅 시 자동으로 실행됩니다.</sys:String>
     <sys:String x:Key="Lang_Settings_HelperServiceRunningProcess">● 백그라운드 실행 중</sys:String>
     <sys:String x:Key="Lang_Settings_HelperServiceStopped">○ 비활성</sys:String>
+    <sys:String x:Key="Lang_Settings_AlwaysLookForInstances">Always look for instances</sys:String>
+    <sys:String x:Key="Lang_Instances_MissingVersion">This instance has no fixed Minecraft version. Select a version and loader before playing.</sys:String>
+    <sys:String x:Key="Lang_Instances_UnsupportedClient">This client is not supported by Piece Launcher. The client is not included.</sys:String>
+    <sys:String x:Key="Lang_ModsManager_ImportedUseNow">Imported {0}. It is not active yet. Use Now</sys:String>
+    <sys:String x:Key="Lang_Instances_UnknownVersion">Unknown version</sys:String>
+    <sys:String x:Key="Lang_Instances_UseNow">Use now</sys:String>
+    <sys:String x:Key="Lang_Instances_FoundTitle">Minecraft instances found</sys:String>
+    <sys:String x:Key="Lang_Instances_SelectAll">Select all</sys:String>
+    <sys:String x:Key="Lang_Instances_Ignore">Ignore this time</sys:String>
+    <sys:String x:Key="Lang_Instances_NeverShow">Do not show again</sys:String>
+    <sys:String x:Key="Lang_Instances_ImportSelected">Import selected</sys:String>
 </ResourceDictionary>

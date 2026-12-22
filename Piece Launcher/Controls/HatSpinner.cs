@@ -67,7 +67,7 @@ namespace Piece_Launcher.Controls
 
         private void OnTimerTick(object? sender, EventArgs e)
         {
-            if (_frames is not { Length: > 0 })
+            if (!IsEffectivelyVisible || _frames is not { Length: > 0 })
                 return;
 
             _index = (_index + 1) % _frames.Length;

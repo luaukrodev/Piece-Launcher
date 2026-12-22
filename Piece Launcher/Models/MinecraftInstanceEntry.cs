@@ -22,6 +22,8 @@ namespace Piece_Launcher.Models
         public string? ModpackPlatform { get; set; }
         public string? ModpackProjectId { get; set; }
         public string? ModpackVersionId { get; set; }
+        public bool IsUnsupported { get; set; }
+        public string? UnsupportedReason { get; set; }
 
         [JsonIgnore]
         public string Description => string.IsNullOrWhiteSpace(MinecraftVersion)

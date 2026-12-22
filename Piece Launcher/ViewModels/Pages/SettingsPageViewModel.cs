@@ -487,7 +487,8 @@ namespace Piece_Launcher.ViewModels.Pages
             LauncherImportStatus = null;
             try
             {
-                var sources = await Task.Run(_launcherDataImportService.DiscoverSources);
+                var sources = await Task.Run(() =>
+                    _launcherDataImportService.DiscoverSources(Config.MinecraftInstances));
                 ImportSources.Clear();
                 SelectedImportSources.Clear();
                 foreach (var source in sources)
@@ -613,6 +614,7 @@ namespace Piece_Launcher.ViewModels.Pages
                         var instance = await _launcherDataImportService.ImportAsync(
                             source,
                             Config.GameDirectory,
+                            _sharedMinecraftPath,
                             progress);
                         Config.MinecraftInstances.Add(instance);
                         Config.Save();
@@ -677,6 +679,7 @@ namespace Piece_Launcher.ViewModels.Pages
             Config.Theme = newConfig.Theme;
             Config.StartupPage = newConfig.StartupPage;
             Config.LaunchOnStartup = newConfig.LaunchOnStartup;
+            Config.AlwaysLookForInstances = newConfig.AlwaysLookForInstances;
             Config.CheckLauncherUpdates = newConfig.CheckLauncherUpdates;
             Config.KeepOpenWhilePlaying = newConfig.KeepOpenWhilePlaying;
             Config.MinimizeToTray = newConfig.MinimizeToTray;

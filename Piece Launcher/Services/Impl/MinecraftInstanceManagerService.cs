@@ -90,6 +90,48 @@ namespace Piece_Launcher.Services.Impl
             }
         }
 
+        public async Task<string> InstallAndGetVersionIdAsync(
+            string minecraftVersion,
+            string? loader,
+            string? loaderVersion,
+            string stagingOrInstanceDirectory,
+            MinecraftPath sharedMinecraftPath,
+            IProgress<InstallProgress>? progress = null,
+            CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(minecraftVersion))
+                throw new InvalidDataException("The instance does not specify a Minecraft version.");
+
+            var launcher = new MinecraftLauncher(
+                MinecraftInstancePathFactory.Create(stagingOrInstanceDirectory, sharedMinecraftPath));
+            if (string.IsNullOrWhiteSpace(loader) || string.Equals(loader, "Vanilla", StringComparison.OrdinalIgnoreCase))
+            {
+                await CmlLibVersionService.InstallVersionAsync(
+                    launcher,
+                    minecraftVersion,
+                    progress,
+                    cancellationToken);
+                return minecraftVersion;
+            }
+
+            var service = CreateLoaderService(loader, launcher);
+            var availableVersions = await service.GetAvailableVersionsAsync(minecraftVersion, cancellationToken);
+            var selectedVersion = availableVersions.FirstOrDefault(version =>
+                !string.IsNullOrWhiteSpace(loaderVersion) &&
+                (string.Equals(version.Version, loaderVersion, StringComparison.OrdinalIgnoreCase) ||
+                 version.Version.EndsWith($"-{loaderVersion}", StringComparison.OrdinalIgnoreCase)));
+            selectedVersion ??= availableVersions.FirstOrDefault(version => version.IsRecommended)
+                ?? availableVersions.FirstOrDefault();
+            if (selectedVersion is null)
+                throw new InvalidDataException($"No {loader} versions are available for Minecraft {minecraftVersion}.");
+
+            return await service.InstallAsync(
+                minecraftVersion,
+                selectedVersion.Version,
+                progress,
+                ct: cancellationToken);
+        }
+
         public Task DeleteAsync(
             MinecraftInstanceEntry instance,
             string instancesDirectory,

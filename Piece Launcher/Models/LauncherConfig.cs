@@ -56,6 +56,7 @@ namespace Piece_Launcher.Models
         public string? LastSelectedProfileId { get; set; }
         public List<MinecraftInstanceEntry> MinecraftInstances { get; set; } = new();
         public string? LastSelectedMinecraftInstanceId { get; set; }
+        public bool AlwaysLookForInstances { get; set; } = true;
         public bool FirstRunSetupCompleted { get; set; }
 
         // New settings (Observable)

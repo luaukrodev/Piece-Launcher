@@ -107,6 +107,7 @@ namespace Piece_Launcher.Services.Impl
                 var installed = versionsDir.GetDirectories()
                     .Where(dir => IsVersionDownloaded(dir))
                     .Select(dir => dir.Name)
+                    .Where(name => !name.StartsWith("BLClient", StringComparison.OrdinalIgnoreCase))
                     .ToList();
 
                 ct.ThrowIfCancellationRequested();

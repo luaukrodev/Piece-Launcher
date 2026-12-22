@@ -12,6 +12,8 @@ using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
+using CmlLib.Core;
+using Piece_Launcher.Services.Impl;
 
 namespace Piece_Launcher.ViewModels.Pages
 {
@@ -32,19 +34,34 @@ namespace Piece_Launcher.ViewModels.Pages
         private VersionEntry? _pendingDeleteVersion;
         private string? _versionBrowserRoot;
         private int _loaderLoadGeneration;
+        private bool _loadersStale;
         private CancellationTokenSource? _loaderLoadCancellation;
+        private readonly MinecraftPath _sharedMinecraftPath;
+        private readonly MinecraftModsPageViewModel _instanceManager;
+        private readonly LauncherDataImportService _launcherDataImportService = new();
 
         public event Action? VersionInstalled;
         public event Action<string>? VersionSelected;
 
         // ─── Game Versions ───
         public ObservableCollection<VersionEntry> AllVersions { get; } = new();
-        public ObservableCollection<VersionEntry> FilteredVersions { get; } = new();
+        public ObservableCollection<VersionEntry> FilteredVersions { get; private set; } = new();
         public ObservableCollection<VersionEntry> ManagedVersions { get; } = new();
         public bool HasManagedVersions => ManagedVersions.Count > 0;
         public bool HasSelectedManagedVersion => SelectedManagedVersion is not null;
 
         [ObservableProperty] private bool _isManageVersionsView;
+        [ObservableProperty] private bool _isManageInstancesView;
+        public bool IsDownloadVersionsView => !IsManageVersionsView && !IsManageInstancesView;
+        public MinecraftModsPageViewModel InstanceManager => _instanceManager;
+        public ObservableCollection<LauncherImportSource> ImportSources { get; } = new();
+        public ObservableCollection<LauncherImportSource> SelectedImportSources { get; } = new();
+        [ObservableProperty] private bool _isDiscoveringImportSources;
+        [ObservableProperty] private bool _isImportingLauncherData;
+        [ObservableProperty] private double _launcherImportProgress;
+        [ObservableProperty] private string? _launcherImportStatus;
+        public bool HasImportSources => ImportSources.Count > 0;
+        public bool HasSelectedImportSources => SelectedImportSources.Count > 0;
         [ObservableProperty] private VersionEntry? _selectedManagedVersion;
         [ObservableProperty] private string _versionNameInput = string.Empty;
         [ObservableProperty] private string? _versionNameError;
@@ -98,7 +115,9 @@ namespace Piece_Launcher.ViewModels.Pages
             IModLoaderService fabricService,
             IModLoaderService neoForgeService,
             IModLoaderService quiltService,
-            LauncherConfig config)
+            LauncherConfig config,
+            MinecraftPath sharedMinecraftPath,
+            MinecraftModsPageViewModel instanceManager)
         {
             _versionService = versionService;
             _versionManagerService = versionManagerService;
@@ -107,6 +126,8 @@ namespace Piece_Launcher.ViewModels.Pages
             _neoForgeService = neoForgeService;
             _quiltService = quiltService;
             _config = config;
+            _sharedMinecraftPath = sharedMinecraftPath;
+            _instanceManager = instanceManager;
             _loadingService = ServiceLocator.LoadingService;
 
             ShowSnapshots = config.ShowSnapshots;
@@ -117,12 +138,22 @@ namespace Piece_Launcher.ViewModels.Pages
             _config.PropertyChanged += OnConfigPropertyChanged;
         }
 
+        partial void OnIsManageVersionsViewChanged(bool value)
+            => OnPropertyChanged(nameof(IsDownloadVersionsView));
+
+        partial void OnIsManageInstancesViewChanged(bool value)
+            => OnPropertyChanged(nameof(IsDownloadVersionsView));
+
         protected override async void OnActivated()
         {
             base.OnActivated();
-            await LoadVersionsAsync();
-            if (!IsManageVersionsView)
+            await LoadVersionsAsync(showLoading: AllVersions.Count == 0);
+            if (!IsManageVersionsView && !IsManageInstancesView
+                && (_loadersStale || AvailableLoaderVersions.Count == 0))
+            {
+                _loadersStale = false;
                 _ = LoadLoaderVersionsAsync();
+            }
         }
 
         partial void OnShowSnapshotsChanged(bool value)
@@ -233,11 +264,138 @@ namespace Piece_Launcher.ViewModels.Pages
         private void ShowDownloadVersions()
         {
             IsManageVersionsView = false;
+            IsManageInstancesView = false;
             _ = LoadLoaderVersionsAsync();
         }
 
         [RelayCommand]
-        private void ShowManageVersions() => IsManageVersionsView = true;
+        private void ShowManageVersions()
+        {
+            IsManageVersionsView = true;
+            IsManageInstancesView = false;
+        }
+
+        [RelayCommand]
+        public void ShowManageInstances()
+        {
+            IsManageVersionsView = false;
+            IsManageInstancesView = true;
+            _instanceManager.RefreshInstanceVersions();
+        }
+
+        [RelayCommand]
+        private async Task DiscoverLauncherInstalls()
+        {
+            if (IsDiscoveringImportSources || IsImportingLauncherData)
+                return;
+
+            IsDiscoveringImportSources = true;
+            try
+            {
+                var sources = await Task.Run(() =>
+                    _launcherDataImportService.DiscoverSources(_config.MinecraftInstances));
+                ImportSources.Clear();
+                SelectedImportSources.Clear();
+                foreach (var source in sources)
+                    ImportSources.Add(source);
+                OnPropertyChanged(nameof(HasImportSources));
+                LauncherImportStatus = sources.Count == 0
+                    ? LocalizationHelper.Get("Lang_Settings_NoImportSources")
+                    : LocalizationHelper.Format("Lang_Settings_ImportSourcesFound", sources.Count);
+            }
+            catch (Exception exception)
+            {
+                LauncherImportStatus = LocalizationHelper.Format("Lang_Settings_ImportFailed", exception.Message);
+            }
+            finally
+            {
+                IsDiscoveringImportSources = false;
+            }
+        }
+
+        public void SetSelectedImportSources(System.Collections.Generic.IEnumerable<LauncherImportSource> sources)
+        {
+            SelectedImportSources.Clear();
+            foreach (var source in sources)
+                SelectedImportSources.Add(source);
+            OnPropertyChanged(nameof(HasSelectedImportSources));
+        }
+
+        [RelayCommand]
+        private async Task ImportSelectedLauncherData()
+        {
+            await ImportLauncherDataAsync(SelectedImportSources.ToArray());
+        }
+
+        public async Task ImportLauncherDataAsync(string folderPath)
+        {
+            try
+            {
+                var source = _launcherDataImportService.CreateSourceFromFolder(folderPath);
+                await ImportLauncherDataAsync(new[] { source });
+            }
+            catch (Exception exception)
+            {
+                LauncherImportStatus = LocalizationHelper.Format("Lang_Settings_ImportFailed", exception.Message);
+            }
+        }
+
+        private async Task ImportLauncherDataAsync(
+            System.Collections.Generic.IReadOnlyList<LauncherImportSource> sources)
+        {
+            if (sources.Count == 0)
+            {
+                LauncherImportStatus = LocalizationHelper.Get("Lang_Settings_SelectImportSource");
+                return;
+            }
+            if (IsImportingLauncherData)
+                return;
+
+            IsImportingLauncherData = true;
+            LauncherImportProgress = 0;
+            var imported = 0;
+            var failures = new System.Collections.Generic.List<string>();
+            try
+            {
+                for (var index = 0; index < sources.Count; index++)
+                {
+                    var source = sources[index];
+                    try
+                    {
+                        var progress = new Progress<InstallProgress>(value =>
+                        {
+                            LauncherImportProgress = value.Percentage;
+                            LauncherImportStatus = value.CurrentFile is null
+                                ? LocalizationHelper.Get("Lang_Settings_Importing")
+                                : LocalizationHelper.Format("Lang_Settings_ImportingFile", value.CurrentFile);
+                        });
+                        var instance = await _launcherDataImportService.ImportAsync(
+                            source,
+                            _config.GameDirectory,
+                            _sharedMinecraftPath,
+                            progress);
+                        _config.MinecraftInstances.Add(instance);
+                        _config.Save();
+                        _instanceManager.Instances.Add(instance);
+                        imported++;
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add($"{source.DisplayName}: {exception.Message}");
+                    }
+                }
+
+                LauncherImportProgress = 100;
+                LauncherImportStatus = failures.Count == 0
+                    ? LocalizationHelper.Format("Lang_Settings_ImportAllComplete", imported)
+                    : LocalizationHelper.Format("Lang_Settings_ImportBatchResult",
+                        imported, 0, failures.Count, string.Join("; ", failures));
+            }
+            finally
+            {
+                IsImportingLauncherData = false;
+            }
+        }
 
         [RelayCommand]
         private void RequestDuplicateVersion(VersionEntry version)
@@ -545,14 +703,21 @@ namespace Piece_Launcher.ViewModels.Pages
             }
         }
 
-        public async Task LoadVersionsAsync()
+        public async Task LoadVersionsAsync(bool showLoading = true)
         {
-            using var loading = _loadingService.Begin();
-            IsLoading = true;
+            using var loading = showLoading ? _loadingService.Begin() : null;
+            if (showLoading)
+                IsLoading = true;
             try
             {
-                var versions = await _versionService.GetAllVersionsAsync();
+                var versions = await Task.Run(() => _versionService.GetAllVersionsAsync());
+                if (AllVersions.Count > 0 && AllVersions
+                        .Select(v => (v.Name, v.Type, v.IsInstalled))
+                        .SequenceEqual(versions.Select(v => (v.Name, v.Type, v.IsInstalled))))
+                    return;
+
                 var previousManagedVersion = SelectedManagedVersion?.Name;
+                _loadersStale = true;
                 AllVersions.Clear();
                 MinecraftReleaseVersions.Clear();
                 ManagedVersions.Clear();
@@ -663,7 +828,7 @@ namespace Piece_Launcher.ViewModels.Pages
 
         private void ApplyFilters()
         {
-            FilteredVersions.Clear();
+            var filtered = new ObservableCollection<VersionEntry>();
             foreach (var v in AllVersions)
             {
                 if (!string.IsNullOrEmpty(SearchQuery) && !v.Name.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase))
@@ -681,9 +846,12 @@ namespace Piece_Launcher.ViewModels.Pages
 
                 if (isMatch)
                 {
-                    FilteredVersions.Add(v);
+                    filtered.Add(v);
                 }
             }
+
+            FilteredVersions = filtered;
+            OnPropertyChanged(nameof(FilteredVersions));
         }
 
         public void UpdateSelectedVersion(string? versionName)

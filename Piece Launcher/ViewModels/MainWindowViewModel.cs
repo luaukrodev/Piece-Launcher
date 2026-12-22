@@ -61,6 +61,15 @@ namespace Piece_Launcher.ViewModels
         [ObservableProperty] private bool _isLoadingVersions;
         [ObservableProperty] private bool _isLoggingIn;
         [ObservableProperty] private string? _updateAvailableMessage;
+        [ObservableProperty] private bool _isInstanceDiscoveryPopupOpen;
+        [ObservableProperty] private bool _isImportingDiscoveredInstances;
+        [ObservableProperty] private double _instanceImportProgress;
+        [ObservableProperty] private string? _instanceImportStatus;
+
+        public ObservableCollection<LauncherImportSelection> DiscoveredInstances { get; } = new();
+        public bool HasSelectedDiscoveredInstances => DiscoveredInstances.Any(instance => instance.IsSelected);
+        public bool AreAllDiscoveredInstancesSelected => DiscoveredInstances.Count > 0
+            && DiscoveredInstances.All(instance => instance.IsSelected);
 
         // Startup Cover (covers client area, min 900ms, fades out 800ms)
         [ObservableProperty] private bool _isStartupCoverVisible = true;
@@ -113,6 +122,7 @@ namespace Piece_Launcher.ViewModels
         public MainWindowViewModel()
         {
             _config = LauncherConfig.Load();
+            DiscoveredInstances.CollectionChanged += (_, _) => RefreshDiscoveredSelectionProperties();
             _minecraft = new MinecraftLauncher();
             _microsoftAuthService = new Services.Impl.MicrosoftAuthService();
 
@@ -165,11 +175,6 @@ namespace Piece_Launcher.ViewModels
                 NavigateProfilesCommand,
                 _config);
             var versionManagerService = new Services.Impl.MinecraftVersionManagerService(_minecraft.MinecraftPath.Versions);
-            _versionsPage = new VersionsPageViewModel(
-                _versionService, versionManagerService, forgeService, fabricService, neoForgeService, quiltService, _config);
-            _versionsPage.PropertyChanged += OnVersionsPagePropertyChanged;
-            _versionsPage.VersionInstalled += () => _ = LoadInstalledVersionsAsync();
-            _versionsPage.VersionSelected += name => SelectedVersion = name;
             _minecraftModsPage = new MinecraftModsPageViewModel(
                 modrinthExploreService,
                 curseForgeExploreService,
@@ -178,6 +183,14 @@ namespace Piece_Launcher.ViewModels
                 _minecraft.MinecraftPath.BasePath,
                 _minecraft.MinecraftPath);
             _minecraftModsPage.SelectedInstanceChanged += OnMinecraftInstanceSelected;
+            _minecraftModsPage.ManageInstancesRequested += OpenInstancesPage;
+            _javaEditionPage.UpdateActiveInstance(_minecraftModsPage.SelectedInstance);
+            _versionsPage = new VersionsPageViewModel(
+                _versionService, versionManagerService, forgeService, fabricService, neoForgeService, quiltService,
+                _config, _minecraft.MinecraftPath, _minecraftModsPage);
+            _versionsPage.PropertyChanged += OnVersionsPagePropertyChanged;
+            _versionsPage.VersionInstalled += () => _ = LoadInstalledVersionsAsync();
+            _versionsPage.VersionSelected += name => SelectedVersion = name;
             _communityPage = new CommunityPageViewModel();
             _settingsPage = new SettingsPageViewModel(
                 _config, avaloniaThemeService, avaloniaLanguageService,
@@ -219,10 +232,116 @@ namespace Piece_Launcher.ViewModels
 
             UpdateActiveTabProperties();
             LoadingService.PropertyChanged += OnLoadingServicePropertyChanged;
-            var startupInitialization = Task.WhenAll(
-                LoadInstalledVersionsAsync(),
-                _javaEditionPage.InitialSkinLoadTask);
-            _ = RunStartupCoverSequenceAsync(startupInitialization);
+            _ = RunStartupCoverSequenceAsync(LoadInstalledVersionsAsync());
+            if (_config.CheckLauncherUpdates)
+                _ = CheckForLauncherUpdateAsync();
+        }
+
+        public void StartInstanceDiscovery()
+        {
+            if (!_config.AlwaysLookForInstances)
+                return;
+            _ = DiscoverInstancesAsync();
+        }
+
+        private async Task DiscoverInstancesAsync()
+        {
+            try
+            {
+                var service = new LauncherDataImportService();
+                var sources = await Task.Run(() =>
+                    service.DiscoverSources(_config.MinecraftInstances));
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    DiscoveredInstances.Clear();
+                    foreach (var source in sources)
+                    {
+                        var item = new LauncherImportSelection(source);
+                        item.PropertyChanged += (_, _) => RefreshDiscoveredSelectionProperties();
+                        DiscoveredInstances.Add(item);
+                    }
+                    RefreshDiscoveredSelectionProperties();
+                    IsInstanceDiscoveryPopupOpen = sources.Count > 0;
+                });
+            }
+            catch (Exception exception)
+            {
+                Trace.WriteLine($"Could not discover Minecraft instances: {exception}");
+            }
+        }
+
+        private void RefreshDiscoveredSelectionProperties()
+        {
+            OnPropertyChanged(nameof(HasSelectedDiscoveredInstances));
+            OnPropertyChanged(nameof(AreAllDiscoveredInstancesSelected));
+        }
+
+        [RelayCommand]
+        private void ToggleAllDiscoveredInstances()
+        {
+            var select = !AreAllDiscoveredInstancesSelected;
+            foreach (var instance in DiscoveredInstances)
+                instance.IsSelected = select;
+        }
+
+        [RelayCommand]
+        private void IgnoreDiscoveredInstances()
+        {
+            IsInstanceDiscoveryPopupOpen = false;
+        }
+
+        [RelayCommand]
+        private void NeverShowDiscoveredInstances()
+        {
+            _config.AlwaysLookForInstances = false;
+            _config.Save();
+            IsInstanceDiscoveryPopupOpen = false;
+        }
+
+        [RelayCommand]
+        private async Task ImportSelectedDiscoveredInstances()
+        {
+            var selected = DiscoveredInstances.Where(instance => instance.IsSelected).Select(instance => instance.Source).ToArray();
+            if (selected.Length == 0 || IsImportingDiscoveredInstances)
+                return;
+
+            IsImportingDiscoveredInstances = true;
+            var imported = 0;
+            var failures = new System.Collections.Generic.List<string>();
+            var service = new LauncherDataImportService();
+            for (var i = 0; i < selected.Length; i++)
+            {
+                var source = selected[i];
+                try
+                {
+                    var progress = new Progress<InstallProgress>(value =>
+                    {
+                        InstanceImportProgress = value.Percentage;
+                        InstanceImportStatus = value.CurrentFile;
+                    });
+                    var instance = await service.ImportAsync(
+                        source,
+                        _config.GameDirectory,
+                        _minecraft.MinecraftPath,
+                        progress);
+                    _config.MinecraftInstances.Add(instance);
+                    _config.Save();
+                    _minecraftModsPage.Instances.Add(instance);
+                    imported++;
+                }
+                catch (Exception exception)
+                {
+                    failures.Add($"{source.DisplayName}: {exception.Message}");
+                }
+                InstanceImportProgress = (i + 1d) / selected.Length * 100;
+            }
+            IsImportingDiscoveredInstances = false;
+            InstanceImportStatus = failures.Count == 0
+                ? LocalizationHelper.Format("Lang_Settings_ImportAllComplete", imported)
+                : LocalizationHelper.Format("Lang_Settings_ImportBatchResult", imported, 0, failures.Count, string.Join("; ", failures));
+            foreach (var importedSelection in DiscoveredInstances.Where(selection => selection.IsSelected).ToArray())
+                DiscoveredInstances.Remove(importedSelection);
+            IsInstanceDiscoveryPopupOpen = DiscoveredInstances.Count > 0;
         }
 
         [RelayCommand]
@@ -327,15 +446,35 @@ namespace Piece_Launcher.ViewModels
 
         private async Task RunStartupCoverSequenceAsync(Task startupInitialization)
         {
-            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             await startupInitialization;
-            var remainingMinimumTime = 900 - (int)stopwatch.ElapsedMilliseconds;
-            if (remainingMinimumTime > 0)
-                await Task.Delay(remainingMinimumTime);
 
             StartupCoverOpacity = 0.0;
-            await Task.Delay(800);
+            if (Avalonia.Application.Current?.Resources.TryGetResource("PieceMotionCoverFade", null, out var value) == true
+                && value is TimeSpan fade)
+                await Task.Delay(fade);
             IsStartupCoverVisible = false;
+        }
+
+        private async Task CheckForLauncherUpdateAsync()
+        {
+            try
+            {
+                var updateService = new Services.Impl.LauncherUpdateService();
+                if (!updateService.IsInstalled)
+                    return;
+
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+                var update = await Task.Run(() => updateService.CheckForUpdatesAsync(timeout.Token))
+                    .WaitAsync(timeout.Token);
+                if (update is not null)
+                    UpdateAvailableMessage = LocalizationHelper.Format(
+                        "Lang_Startup_UpdateAvailable",
+                        update.DisplayVersion);
+            }
+            catch (Exception exception)
+            {
+                Trace.WriteLine($"Unable to check for launcher updates: {exception}");
+            }
         }
 
         private async void OnLoadingServicePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -372,6 +511,11 @@ namespace Piece_Launcher.ViewModels
         private void OpenJavaEditionPage() => NavigateTo(_javaEditionPage);
         private void OpenProfilesPage() => NavigateTo(_profilesPage);
         private void OpenMinecraftModsPage() => NavigateTo(_minecraftModsPage);
+        private void OpenInstancesPage()
+        {
+            NavigateTo(_versionsPage);
+            _versionsPage.ShowManageInstancesCommand.Execute(null);
+        }
         private void OpenCommunityPage() => NavigateTo(_communityPage);
         private void OpenVersionsPage() => NavigateTo(_versionsPage);
         private void OpenSettingsPage() => NavigateTo(_settingsPage);
@@ -521,7 +665,9 @@ namespace Piece_Launcher.ViewModels
             var selectedInstance = _minecraftModsPage.SelectedInstance;
             var versionToLaunch = selectedInstance is { IsDefault: false, VersionId: { Length: > 0 } instanceVersion }
                 ? instanceVersion
-                : SelectedVersion;
+                : selectedInstance is { IsDefault: false }
+                    ? null
+                    : SelectedVersion;
             if (string.IsNullOrEmpty(versionToLaunch))
             {
                 StatusMessage = LocalizationHelper.Get("Lang_Status_SelectVersion");
@@ -716,6 +862,7 @@ namespace Piece_Launcher.ViewModels
 
         private void OnMinecraftInstanceSelected(MinecraftInstanceEntry? instance)
         {
+            _javaEditionPage.UpdateActiveInstance(instance);
             if (_selectedInstanceVersionId is not null)
             {
                 var previousInstanceVersion = InstalledVersions.FirstOrDefault(version =>
@@ -736,6 +883,13 @@ namespace Piece_Launcher.ViewModels
                     _selectedInstanceVersionId = versionId;
                 }
                 SelectedVersion = versionId;
+                return;
+            }
+
+            if (instance is { IsDefault: false })
+            {
+                SelectedVersion = null;
+                StatusMessage = LocalizationHelper.Get("Lang_Instances_MissingVersion");
                 return;
             }
 

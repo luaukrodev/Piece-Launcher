@@ -370,3 +370,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Backend files are local-only
+/backend/
+/Patches/

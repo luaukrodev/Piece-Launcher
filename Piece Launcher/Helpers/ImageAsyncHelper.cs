@@ -14,10 +14,17 @@ namespace Piece_Launcher.Helpers
     public static class ImageAsyncHelper
     {
         private static readonly HttpClient _httpClient = new HttpClient();
-        private static readonly ConcurrentDictionary<string, Task<Bitmap?>> _cache = new();
+        private static readonly ConcurrentDictionary<(string Url, int Width), Task<Bitmap?>> _cache = new();
 
         public static readonly AttachedProperty<string?> SourceUrlProperty =
             AvaloniaProperty.RegisterAttached<Image, string?>("SourceUrl", typeof(ImageAsyncHelper));
+
+        public static readonly AttachedProperty<int> DecodeWidthProperty =
+            AvaloniaProperty.RegisterAttached<Image, int>("DecodeWidth", typeof(ImageAsyncHelper), 640);
+
+        public static int GetDecodeWidth(Image element) => element.GetValue(DecodeWidthProperty);
+
+        public static void SetDecodeWidth(Image element, int value) => element.SetValue(DecodeWidthProperty, value);
 
         static ImageAsyncHelper()
         {
@@ -44,9 +51,10 @@ namespace Piece_Launcher.Helpers
 
             try
             {
-                var bitmap = await _cache.GetOrAdd(url, LoadBitmapAsync);
+                var key = (Url: url, Width: GetDecodeWidth(sender));
+                var bitmap = await _cache.GetOrAdd(key, k => Task.Run(() => LoadBitmapAsync(k.Url, k.Width)));
                 if (bitmap == null)
-                    _cache.TryRemove(url, out _);
+                    _cache.TryRemove(key, out _);
 
                 if (GetSourceUrl(sender) == url)
                     sender.Source = bitmap;
@@ -57,7 +65,7 @@ namespace Piece_Launcher.Helpers
             }
         }
 
-        private static async Task<Bitmap?> LoadBitmapAsync(string url)
+        private static async Task<Bitmap?> LoadBitmapAsync(string url, int maxWidth)
         {
             try
             {
@@ -73,7 +81,7 @@ namespace Piece_Launcher.Helpers
                     if (AssetLoader.Exists(uri))
                     {
                         using var stream = AssetLoader.Open(uri);
-                        return new Bitmap(stream);
+                        return Downscale(new Bitmap(stream), maxWidth);
                     }
 
                     return null;
@@ -85,13 +93,25 @@ namespace Piece_Launcher.Helpers
                 using var bitmapStream = new MemoryStream();
                 await responseStream.CopyToAsync(bitmapStream);
                 bitmapStream.Position = 0;
-                return new Bitmap(bitmapStream);
+                return Downscale(new Bitmap(bitmapStream), maxWidth);
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"Failed to load image '{url}': {ex.Message}");
                 return null;
             }
+        }
+
+        private static Bitmap Downscale(Bitmap source, int maxWidth)
+        {
+            var size = source.PixelSize;
+            if (size.Width <= maxWidth)
+                return source;
+
+            using (source)
+                return source.CreateScaledBitmap(
+                    new PixelSize(maxWidth, Math.Max(1, size.Height * maxWidth / size.Width)),
+                    BitmapInterpolationMode.HighQuality);
         }
     }
 }

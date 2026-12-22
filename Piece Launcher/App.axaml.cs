@@ -78,7 +78,6 @@ namespace Piece_Launcher
 
                 var startupConfig = LauncherConfig.Load();
                 LauncherOptimizationService.Apply(startupConfig);
-                LauncherOptimizationService.EnsureHelperServiceRunning();
                 new Services.Impl.AvaloniaLanguageService().ApplyLanguage(startupConfig.Language);
 
                 var minecraft = new CmlLib.Core.MinecraftLauncher();
@@ -86,7 +85,7 @@ namespace Piece_Launcher
                 var updateService = new Services.Impl.LauncherUpdateService();
                 var startupVm = new StartupWindowViewModel(
                     updateService,
-                    startupConfig.CheckLauncherUpdates,
+                    checkForUpdates: false,
                     startupConfig,
                     versionService,
                     new MicrosoftAuthService());

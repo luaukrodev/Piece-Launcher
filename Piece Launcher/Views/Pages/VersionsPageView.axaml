@@ -27,7 +27,7 @@
         </Grid>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
-            <Button Classes="piece" Classes.active="{Binding !IsManageVersionsView}"
+            <Button Classes="piece" Classes.active="{Binding IsDownloadVersionsView}"
                     Command="{Binding ShowDownloadVersionsCommand}" Height="46" Padding="16,0">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <controls:PieceIcon Kind="Download" Width="15" Height="15"
@@ -47,6 +47,16 @@
                                VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
+            <Button Classes="piece" Classes.active="{Binding IsManageInstancesView}"
+                    Command="{Binding ShowManageInstancesCommand}" Height="46" Padding="16,0">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <controls:PieceIcon Kind="Folder" Width="15" Height="15"
+                                        Stroke="{DynamicResource PieceTextPrimaryBrush}"
+                                        VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource Lang_Nav_Instances}" FontSize="12" FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
         </StackPanel>
 
         <!-- Status & progress banners -->
@@ -60,7 +70,7 @@
         </StackPanel>
 
         <!-- Download versions -->
-        <Grid Grid.Row="3" ColumnDefinitions="3*,16,2*" IsVisible="{Binding !IsManageVersionsView}">
+        <Grid Grid.Row="3" ColumnDefinitions="3*,16,2*" IsVisible="{Binding IsDownloadVersionsView}">
 
             <!-- ─── LEFT COLUMN: MINECRAFT GAME VERSIONS ─── -->
             <Border Grid.Column="0" Background="{DynamicResource ThemeCardBackgroundBrush}" BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2" Padding="18">
@@ -429,6 +439,161 @@
                 </Border>
             </Grid>
 
+        </Grid>
+
+        <Grid Grid.Row="3" IsVisible="{Binding IsManageInstancesView}" ColumnDefinitions="2*,16,1*">
+            <Border Grid.Column="0" Background="{DynamicResource ThemeCardBackgroundBrush}"
+                    BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2" Padding="18"
+                    DataContext="{Binding InstanceManager}">
+                <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{DynamicResource Lang_InstanceManager_Instances}" FontSize="18" FontWeight="Bold"/>
+                        <Button Grid.Column="1" Content="{DynamicResource Lang_InstanceManager_RefreshBackups}" Classes="piece"
+                                Command="{Binding RefreshInstanceBackupsCommand}" Padding="12,8"/>
+                    </Grid>
+                    <ScrollViewer Grid.Row="1">
+                        <StackPanel Spacing="12">
+                            <ItemsControl ItemsSource="{Binding Instances}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="models:MinecraftInstanceEntry">
+                                        <Border Background="{DynamicResource ThemeSidebarBackgroundBrush}"
+                                                BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1"
+                                                Padding="12" Margin="0,0,0,8">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="3">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Description}" IsVisible="{Binding !IsDefault}"
+                                                               FontSize="12" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                                    <TextBlock Text="{DynamicResource Lang_InstanceManager_Default}" IsVisible="{Binding IsDefault}"
+                                                               FontSize="12" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="{DynamicResource Lang_InstanceManager_Use}"
+                                                        Command="{Binding $parent[UserControl].((vm:MinecraftModsPageViewModel)DataContext).SelectInstanceCommand}"
+                                                        CommandParameter="{Binding}" Classes="piece"/>
+                                                <Button Grid.Column="2" Content="{DynamicResource Lang_InstanceManager_Delete}"
+                                                        IsVisible="{Binding !IsDefault}"
+                                                        Command="{Binding $parent[UserControl].((vm:MinecraftModsPageViewModel)DataContext).RequestDeleteInstanceCommand}"
+                                                        CommandParameter="{Binding}" Classes="piece"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Border Height="1" Background="{DynamicResource ThemeCardBorderBrush}"/>
+                            <TextBlock Text="{DynamicResource Lang_InstanceManager_Backups}" FontSize="17" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedInstance.Name}" Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                            <Button Content="{DynamicResource Lang_InstanceManager_CreateBackup}"
+                                    Command="{Binding CreateInstanceBackupCommand}" Classes="piece primary"
+                                    IsEnabled="{Binding !IsCreatingBackup}" HorizontalAlignment="Left"/>
+                            <TextBlock Text="{DynamicResource Lang_InstanceManager_NoBackups}"
+                                       IsVisible="{Binding !HasSelectedInstanceBackups}"
+                                       Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                            <ItemsControl ItemsSource="{Binding SelectedInstanceBackups}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="models:MinecraftInstanceBackupEntry">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,6">
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding SizeText}" FontSize="12"
+                                                           Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="{DynamicResource Lang_InstanceManager_RestoreBackup}"
+                                                    Command="{Binding $parent[UserControl].((vm:MinecraftModsPageViewModel)DataContext).RequestRestoreInstanceBackupCommand}"
+                                                    CommandParameter="{Binding}" Classes="piece"/>
+                                            <Button Grid.Column="2" Content="{DynamicResource Lang_InstanceManager_DeleteBackup}"
+                                                    Command="{Binding $parent[UserControl].((vm:MinecraftModsPageViewModel)DataContext).DeleteInstanceBackupCommand}"
+                                                    CommandParameter="{Binding}" Classes="piece"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Border Height="1" Background="{DynamicResource ThemeCardBorderBrush}"/>
+                            <TextBlock Text="{DynamicResource Lang_InstanceManager_Create}" FontSize="17" FontWeight="Bold"/>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Grid.Column="0" Spacing="6">
+                                    <TextBlock Text="{DynamicResource Lang_InstanceManager_Name}"/>
+                                    <TextBox Text="{Binding NewInstanceName}" PlaceholderText="{DynamicResource Lang_InstanceManager_NameWatermark}"
+                                             IsEnabled="{Binding !IsCreatingInstance}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="6">
+                                    <TextBlock Text="{DynamicResource Lang_InstanceManager_Version}"/>
+                                    <ComboBox ItemsSource="{Binding InstanceVersions}" SelectedItem="{Binding SelectedNewInstanceVersion}"
+                                              IsEnabled="{Binding !IsCreatingInstance}"/>
+                                </StackPanel>
+                            </Grid>
+                            <ComboBox ItemsSource="{Binding InstanceLoaderOptions}" SelectedItem="{Binding SelectedNewInstanceLoaderOption}"
+                                      IsEnabled="{Binding !IsCreatingInstance}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate DataType="models:LocalizedChoice">
+                                        <TextBlock Text="{Binding Label}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Content="{DynamicResource Lang_InstanceManager_Create}"
+                                    Command="{Binding CreateMinecraftInstanceCommand}" IsEnabled="{Binding CanCreateInstance}"
+                                    Classes="piece primary" HorizontalAlignment="Right"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Background="{DynamicResource ThemeCardBackgroundBrush}"
+                    BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2" Padding="18">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{DynamicResource Lang_Settings_Importer}" Classes="SectionLabel"/>
+                    <TextBlock Text="{DynamicResource Lang_Settings_ImporterDescription}"
+                               Foreground="{DynamicResource PieceTextSecondaryBrush}" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="{DynamicResource Lang_Settings_FindLaunchers}"
+                                Command="{Binding DiscoverLauncherInstallsCommand}" Classes="piece"
+                                IsEnabled="{Binding !IsImportingLauncherData}"/>
+                        <Button x:Name="BrowseInstanceFolderButton" Content="{DynamicResource Lang_Settings_BrowseLauncherFolder}"
+                                Classes="piece" IsEnabled="{Binding !IsImportingLauncherData}"
+                                Click="OnBrowseInstanceFolderClick"/>
+                    </StackPanel>
+                    <ListBox ItemsSource="{Binding ImportSources}"
+                             SelectionChanged="OnInstanceImportSelectionChanged"
+                             SelectionMode="Multiple" MaxHeight="260">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="models:LauncherImportSource">
+                                <StackPanel Margin="4,2">
+                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding LauncherName}" FontSize="11"
+                                               Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <ProgressBar IsVisible="{Binding IsImportingLauncherData}"
+                                 Value="{Binding LauncherImportProgress}" Maximum="100"/>
+                    <TextBlock Text="{Binding LauncherImportStatus}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource PieceTextSecondaryBrush}"
+                               IsVisible="{Binding LauncherImportStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    <Button Content="{DynamicResource Lang_Settings_ImportSelected}"
+                            Command="{Binding ImportSelectedLauncherDataCommand}"
+                            IsEnabled="{Binding HasSelectedImportSources}"
+                            Classes="piece primary"/>
+                </StackPanel>
+            </Border>
+            <Grid Grid.Column="0" Grid.ColumnSpan="3" IsVisible="{Binding InstanceManager.ShowDeleteInstanceConfirmation}"
+                  Panel.ZIndex="10">
+                <Border Background="{DynamicResource PieceModalScrimBrush}"/>
+                <Border Background="{DynamicResource ThemeCardBackgroundBrush}"
+                        BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2"
+                        Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center" Width="440"
+                        DataContext="{Binding InstanceManager}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="{Binding PendingDeleteInstanceName}" FontSize="18" FontWeight="Bold"/>
+                        <TextBlock Text="{DynamicResource Lang_InstanceManager_DeletePrompt}" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <Button Content="{DynamicResource Lang_ModsManager_Cancel}" Command="{Binding CancelDeleteInstanceCommand}" Classes="piece"/>
+                            <Button Content="{DynamicResource Lang_InstanceManager_ConfirmDelete}" Command="{Binding ConfirmDeleteInstanceCommand}" Classes="piece primary"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Grid>
 
         <Border Grid.Row="3" IsVisible="{Binding IsManageVersionsView}"

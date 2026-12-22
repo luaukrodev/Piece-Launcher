@@ -184,12 +184,56 @@
             <!-- ════ MAIN AREA (PADDING 32) ════ -->
             <Grid Grid.Column="1">
                 <Border Background="{DynamicResource ThemeWindowBackgroundBrush}" Padding="32">
-                    <TransitioningContentControl Content="{Binding CurrentPage}">
-                        <TransitioningContentControl.PageTransition>
-                            <PageSlide Duration="0:0:0.220" Orientation="Vertical" />
-                        </TransitioningContentControl.PageTransition>
-                    </TransitioningContentControl>
+                    <controls:PageHost Page="{Binding CurrentPage}" />
                 </Border>
+
+                <Grid IsVisible="{Binding IsInstanceDiscoveryPopupOpen}" Panel.ZIndex="20">
+                    <Border Background="{DynamicResource PieceModalScrimBrush}"/>
+                    <Border Width="620" MaxHeight="560"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Background="{DynamicResource ThemeCardBackgroundBrush}"
+                            BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="2"
+                            Padding="20">
+                        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+                            <TextBlock Grid.Row="0" Text="{DynamicResource Lang_Instances_FoundTitle}" FontSize="22" FontWeight="Bold"/>
+                            <Button Grid.Row="1" Content="{DynamicResource Lang_Instances_SelectAll}"
+                                    Command="{Binding ToggleAllDiscoveredInstancesCommand}" Classes="piece"/>
+                            <ScrollViewer Grid.Row="2" MaxHeight="360">
+                                <ItemsControl ItemsSource="{Binding DiscoveredInstances}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource ThemeSidebarBackgroundBrush}"
+                                                    BorderBrush="{DynamicResource ThemeCardBorderBrush}" BorderThickness="1"
+                                                    Padding="10" Margin="0,0,0,6">
+                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                                    <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding LauncherName}" FontSize="12"
+                                                                   Foreground="{DynamicResource PieceTextSecondaryBrush}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <StackPanel Grid.Row="3" Spacing="8">
+                                <TextBlock Text="{Binding InstanceImportStatus}" IsVisible="{Binding InstanceImportStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                           Foreground="{DynamicResource PieceTextSecondaryBrush}" TextWrapping="Wrap"/>
+                                <ProgressBar IsVisible="{Binding IsImportingDiscoveredInstances}" Value="{Binding InstanceImportProgress}" Maximum="100"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                    <Button Content="{DynamicResource Lang_Instances_Ignore}" Command="{Binding IgnoreDiscoveredInstancesCommand}" Classes="piece"/>
+                                    <Button Content="{DynamicResource Lang_Instances_NeverShow}" Command="{Binding NeverShowDiscoveredInstancesCommand}" Classes="piece"/>
+                                    <Button Content="{DynamicResource Lang_Instances_ImportSelected}"
+                                            Command="{Binding ImportSelectedDiscoveredInstancesCommand}"
+                                            IsEnabled="{Binding HasSelectedDiscoveredInstances}"
+                                            Classes="piece primary"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
 
                 <!-- ════ REUSABLE UNIVERSAL LOADING OVERLAY (MAIN AREA ONLY) ════ -->
                 <Border Background="{DynamicResource ThemeLoadingOverlayBrush}"

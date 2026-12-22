@@ -1,3 +1,4 @@
+using CmlLib.Core;
 using Piece_Launcher.Models;
 using System;
 using System.Collections.Generic;
@@ -37,7 +38,8 @@ namespace Piece_Launcher.Services.Impl
             "servers.dat"
         };
 
-        public IReadOnlyList<LauncherImportSource> DiscoverSources()
+        public IReadOnlyList<LauncherImportSource> DiscoverSources(
+            IReadOnlyList<MinecraftInstanceEntry>? existingInstances = null)
         {
             var sources = new Dictionary<string, LauncherImportSource>(StringComparer.OrdinalIgnoreCase);
             var sourceNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -46,27 +48,34 @@ namespace Piece_Launcher.Services.Impl
             var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
-            AddSource(Path.Combine(roaming, ".minecraft"), "Minecraft folder", sources, sourceNames, sourceFolders);
-
             var roots = new[]
             {
                 (Path.Combine(roaming, "PrismLauncher", "instances"), "Prism Launcher"),
                 (Path.Combine(local, "PrismLauncher", "instances"), "Prism Launcher"),
                 (Path.Combine(roaming, "MultiMC", "instances"), "MultiMC"),
-                (Path.Combine(local, "MultiMC", "instances"), "MultiMC"),
-                (Path.Combine(roaming, "Badlion Client"), "Badlion Client"),
-                (Path.Combine(local, "Badlion Client"), "Badlion Client"),
-                (Path.Combine(roaming, "Lunar Client"), "Lunar Client"),
-                (Path.Combine(profile, ".lunarclient"), "Lunar Client"),
-                (Path.Combine(roaming, "TLauncher"), "TLauncher"),
-                (Path.Combine(roaming, ".tlauncher"), "TLauncher"),
-                (Path.Combine(local, "TLauncher"), "TLauncher")
+                (Path.Combine(local, "MultiMC", "instances"), "MultiMC")
             };
 
             foreach (var (root, launcherName) in roots)
             {
                 foreach (var candidate in EnumerateCandidateDirectories(root, 3, 500))
                     AddSource(candidate, launcherName, sources, sourceNames, sourceFolders);
+            }
+
+            if (existingInstances is not null)
+            {
+                foreach (var source in sources.Values.ToArray())
+                {
+                    var sourcePath = NormalizePath(source.GameDirectory);
+                    if (existingInstances.Any(instance =>
+                            (!string.IsNullOrWhiteSpace(instance.ImportSourceDirectory)
+                             && NormalizePath(instance.ImportSourceDirectory) == sourcePath)
+                            || (!string.IsNullOrWhiteSpace(instance.GameDirectory)
+                                && NormalizePath(instance.GameDirectory) == sourcePath)))
+                    {
+                        sources.Remove(source.GameDirectory);
+                    }
+                }
             }
 
             return sources.Values
@@ -78,6 +87,7 @@ namespace Piece_Launcher.Services.Impl
         public async Task<MinecraftInstanceEntry> ImportAsync(
             LauncherImportSource source,
             string instancesDirectory,
+            MinecraftPath sharedMinecraftPath,
             IProgress<InstallProgress>? progress = null,
             CancellationToken cancellationToken = default)
         {
@@ -118,6 +128,14 @@ namespace Piece_Launcher.Services.Impl
                         throw new InvalidDataException("A selected file resolved outside the new instance folder.");
 
                     Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                    var relativeWithSeparators = relativePath.Replace(Path.DirectorySeparatorChar, '/');
+                    if (relativeWithSeparators.StartsWith("versions/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var relativeVersionPath = relativePath.Substring("versions".Length + 1);
+                        var sharedDestination = Path.Combine(sharedMinecraftPath.Versions, relativeVersionPath);
+                        if (File.Exists(sharedDestination))
+                            continue;
+                    }
                     await CopyFileAsync(file.FullName, destination, cancellationToken);
                     progress?.Report(new InstallProgress(
                         "Importing",
@@ -126,9 +144,23 @@ namespace Piece_Launcher.Services.Impl
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
-                Directory.Move(stagingDirectory, finalDirectory);
-
                 var metadata = ReadInstanceMetadata(sourceDirectory, source.InstanceDirectory);
+                if (string.IsNullOrWhiteSpace(metadata.MinecraftVersion))
+                    throw new InvalidDataException("The Minecraft game version could not be identified from this instance.");
+
+                var manager = new MinecraftInstanceManagerService();
+                var versionId = await manager.InstallAndGetVersionIdAsync(
+                    metadata.MinecraftVersion,
+                    metadata.Loader,
+                    metadata.LoaderVersion,
+                    stagingDirectory,
+                    sharedMinecraftPath,
+                    progress,
+                    cancellationToken);
+                if (string.IsNullOrWhiteSpace(versionId))
+                    throw new InvalidDataException("The Minecraft version or loader could not be installed.");
+
+                Directory.Move(stagingDirectory, finalDirectory);
                 return new MinecraftInstanceEntry
                 {
                     Id = id,
@@ -137,7 +169,7 @@ namespace Piece_Launcher.Services.Impl
                     MinecraftVersion = metadata.MinecraftVersion,
                     Loader = metadata.Loader,
                     LoaderVersion = metadata.LoaderVersion,
-                    VersionId = metadata.VersionId,
+                    VersionId = versionId,
                     SourceLauncher = source.LauncherName,
                     ImportSourceDirectory = sourceDirectory
                 };
@@ -156,6 +188,8 @@ namespace Piece_Launcher.Services.Impl
                 throw new ArgumentException("Choose a Minecraft folder to import.", nameof(folderPath));
 
             var fullPath = Path.GetFullPath(folderPath);
+            if (IsUnsupportedFolder(fullPath))
+                throw new InvalidDataException("Badlion, Lunar, and TLauncher are not supported by Piece Launcher.");
             var gameDirectory = FindGameDirectory(fullPath)
                 ?? throw new InvalidDataException("The selected folder is not a recognizable Minecraft game or instance folder.");
             var launcherName = GetLauncherName(fullPath);
@@ -214,8 +248,15 @@ namespace Piece_Launcher.Services.Impl
             ISet<string> sourceNames,
             ISet<string> sourceFolders)
         {
+            if (IsUnsupportedFolder(candidate))
+                return;
+
             var gameDirectory = FindGameDirectory(candidate);
             if (gameDirectory is null)
+                return;
+
+            var fullGameCheck = NormalizePath(gameDirectory);
+            if (IsMinecraftDefaultDirectory(fullGameCheck))
                 return;
 
             var fullGameDirectory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(gameDirectory));
@@ -227,15 +268,22 @@ namespace Piece_Launcher.Services.Impl
             var sourceName = NormalizeName($"{launcherName} {instanceName}");
             var fullInstanceDirectory = Path.TrimEndingDirectorySeparator(instanceDirectory);
             if (sources.ContainsKey(fullGameDirectory)
-                || sourceNames.Contains(sourceName)
                 || sourceFolders.Contains(fullGameDirectory)
                 || sourceFolders.Contains(fullInstanceDirectory))
             {
                 return;
             }
 
+            var displayNameToUse = displayName;
+            var duplicateNumber = 2;
+            while (sources.Values.Any(source =>
+                string.Equals(source.DisplayName, displayNameToUse, StringComparison.OrdinalIgnoreCase)))
+            {
+                displayNameToUse = $"{displayName} ({duplicateNumber++})";
+            }
+
             sources.Add(fullGameDirectory, new LauncherImportSource(
-                displayName,
+                displayNameToUse,
                 launcherName,
                 fullGameDirectory,
                 fullInstanceDirectory));
@@ -246,6 +294,43 @@ namespace Piece_Launcher.Services.Impl
 
         private static string NormalizeName(string name) =>
             string.Join(" ", name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+        private static string NormalizePath(string path)
+        {
+            var fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+            try
+            {
+                var root = Path.GetPathRoot(fullPath);
+                if (!string.IsNullOrEmpty(root) && fullPath.Equals(root, StringComparison.OrdinalIgnoreCase))
+                    return root;
+            }
+            catch (ArgumentException)
+            {
+            }
+            return fullPath;
+        }
+
+        private static bool IsMinecraftDefaultDirectory(string path)
+        {
+            var standard = NormalizePath(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                ".minecraft"));
+            return string.Equals(NormalizePath(path), standard, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsUnsupportedFolder(string path)
+        {
+            var segments = path.Split(
+                new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar },
+                StringSplitOptions.RemoveEmptyEntries);
+            return segments.Any(segment =>
+                string.Equals(segment, "Badlion Client", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(segment, "Badlion", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(segment, "Lunar Client", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(segment, "TLauncher", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(segment, ".tlauncher", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(segment, ".lunarclient", StringComparison.OrdinalIgnoreCase));
+        }
 
         private static string? FindGameDirectory(string path)
         {
@@ -457,7 +542,12 @@ namespace Piece_Launcher.Services.Impl
                         };
                         var markerIndex = id.IndexOf(loaderMarker, StringComparison.OrdinalIgnoreCase);
                         if (markerIndex >= 0)
-                            loaderVersion = id[(markerIndex + loaderMarker.Length)..];
+                        {
+                            var start = markerIndex + loaderMarker.Length;
+                            var remainder = id[start..];
+                            var separator = remainder.IndexOf('-', StringComparison.Ordinal);
+                            loaderVersion = separator >= 0 ? remainder[..separator] : remainder;
+                        }
                     }
 
                     return id;
@@ -485,16 +575,17 @@ namespace Piece_Launcher.Services.Impl
 
         private static string GetLauncherName(string path)
         {
-            if (path.Contains("prism", StringComparison.OrdinalIgnoreCase))
+            var segments = path.Split(
+                new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar },
+                StringSplitOptions.RemoveEmptyEntries);
+            if (segments.Any(segment => segment.Contains("PrismLauncher", StringComparison.OrdinalIgnoreCase)
+                                     || segment.Contains("Prism Launcher", StringComparison.OrdinalIgnoreCase)
+                                     || string.Equals(segment, "Prism", StringComparison.OrdinalIgnoreCase)))
                 return "Prism Launcher";
-            if (path.Contains("multimc", StringComparison.OrdinalIgnoreCase))
+            if (segments.Any(segment => segment.Contains("MultiMC", StringComparison.OrdinalIgnoreCase)))
                 return "MultiMC";
-            if (path.Contains("badlion", StringComparison.OrdinalIgnoreCase))
-                return "Badlion Client";
-            if (path.Contains("lunar", StringComparison.OrdinalIgnoreCase))
-                return "Lunar Client";
-            if (path.Contains("tlauncher", StringComparison.OrdinalIgnoreCase))
-                return "TLauncher";
+            if (IsUnsupportedFolder(path))
+                return "Unsupported";
             return "Minecraft";
         }
 

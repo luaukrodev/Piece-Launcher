@@ -20,7 +20,10 @@ namespace Piece_Launcher.Views
         private void OnOpened(object? sender, System.EventArgs e)
         {
             if (DataContext is MainWindowViewModel viewModel)
+            {
                 viewModel.MinimizeLauncherRequested += OnMinimizeLauncherRequested;
+                viewModel.StartInstanceDiscovery();
+            }
         }
 
         private void OnClosed(object? sender, System.EventArgs e)
